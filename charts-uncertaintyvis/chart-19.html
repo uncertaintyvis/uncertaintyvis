@@ -1,0 +1,417 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart #19 - Production Process Automation Breakdown</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="600" height="400">
+            <defs>
+                <!-- Diagonal pattern for bar/pie chart inferential derivation -->
+                <pattern id="diagonal-stripes-inferred" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#4472C4" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+                <!-- Pattern for gray color if needed -->
+                <pattern id="diagonal-stripes-inferred-gray" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#808080" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+            
+                <!-- Pattern for inferential derivation (#4472C4) -->
+                <pattern id="diagonal-stripes-4472C4" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#4472C4" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+            <pattern id="diagonal-stripes-Automated-Processes" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#ED7D31" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+            <pattern id="diagonal-stripes-Non-Automated-Processes" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#4472C4" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+            </defs><g class="category-group" transform="translate(205.71428571428572, 0)"><rect class="segment" x="0" y="91.42581255856655" width="188.57142857142856" height="248.57418744143345" fill="url(#diagonal-stripes-Automated-Processes)" stroke="#ED7D31" stroke-width="1.5" stroke-dasharray="5,3" stroke-opacity="0.6"></rect><rect class="segment" x="0" y="63.809523809523796" width="188.57142857142856" height="27.616288749042752" fill="url(#diagonal-stripes-4472C4)" stroke="#4472C4" stroke-width="1.5" stroke-dasharray="5,3" stroke-opacity="0.6"></rect><rect class="uncertainty-extension" x="0" y="88.66694255366717" width="188.57142857142856" height="2.7588700048993786" fill="url(#stacked-directional-up-gradient-t9u3b3j28)"></rect><line class="baseline-dash" x1="0" x2="188.57142857142856" y1="91.42581255856655" y2="91.42581255856655" stroke="red" stroke-width="2" stroke-dasharray="5,5"></line><rect class="uncertainty-extension" x="0" y="61.050653804624446" width="188.57142857142856" height="2.75887000489935" fill="url(#stacked-directional-up-gradient-t9u3b3j28)"></rect><line class="baseline-dash" x1="0" x2="188.57142857142856" y1="63.809523809523796" y2="63.809523809523796" stroke="red" stroke-width="2" stroke-dasharray="5,5"></line><g class="question-mark-badge value-badge" data-subcategory="Automated Processes" transform="translate(94.28571428571428, 151.42581255856655)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" text-anchor="middle" dy="0.35em" font-size="16px" font-weight="bold" fill="#333">?</text></g><g class="question-mark-badge value-badge" data-subcategory="Non-Automated Processes" transform="translate(94.28571428571428, 63.809523809523796)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" text-anchor="middle" dy="0.35em" font-size="16px" font-weight="bold" fill="#333">?</text></g></g><g transform="translate(0,340)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M80,6V0H520V6"></path><g class="tick" opacity="1" transform="translate(300,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">Production Processes</text></g></g><g transform="translate(80,0)" fill="none" font-size="10" font-family="sans-serif" text-anchor="end"><path class="domain" stroke="currentColor" d="M-6,340H0V50H-6"></path><g class="tick" opacity="1" transform="translate(0,340)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0</text></g><g class="tick" opacity="1" transform="translate(0,312.41129995100624)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">10</text></g><g class="tick" opacity="1" transform="translate(0,284.8225999020125)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">20</text></g><g class="tick" opacity="1" transform="translate(0,257.23389985301884)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">30</text></g><g class="tick" opacity="1" transform="translate(0,229.6451998040251)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">40</text></g><g class="tick" opacity="1" transform="translate(0,202.05649975503135)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">50</text></g><g class="tick" opacity="1" transform="translate(0,174.46779970603762)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">60</text></g><g class="tick" opacity="1" transform="translate(0,146.87909965704392)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">70</text></g><g class="tick" opacity="1" transform="translate(0,119.2903996080502)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">80</text></g><g class="tick" opacity="1" transform="translate(0,91.70169955905646)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">90</text></g><g class="tick" opacity="1" transform="translate(0,64.11299951006274)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">100</text></g></g><text class="chart-title" x="300" y="30" text-anchor="middle" font-size="16px" font-weight="bold" fill="#333">Production Process Automation Breakdown</text><text class="x-axis-label" x="300" y="380" text-anchor="middle" font-size="14px" fill="black">Process Type</text><text class="y-axis-label" transform="rotate(-90)" x="-200" y="20" text-anchor="middle" font-size="14px" fill="black">Number of Processes</text><g class="legend" transform="translate(430, 100)"><g class="legend-item" transform="translate(0, 0)"><rect width="12" height="12" fill="#ED7D31"></rect><text x="16" y="6" dy="0.35em" font-size="10px" fill="#333">Automated Processes</text></g><g class="legend-item" transform="translate(0, 20)"><rect width="12" height="12" fill="#4472C4"></rect><text x="16" y="6" dy="0.35em" font-size="10px" fill="#000000" style="font-style: italic; opacity: 0.7;">Non-Automated Processes</text></g></g><defs><linearGradient id="stacked-directional-up-gradient-t9u3b3j28" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"></stop><stop offset="100%" stop-color="#4472C4"></stop></linearGradient><linearGradient id="stacked-directional-down-gradient-t9u3b3j28" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"></stop><stop offset="100%" stop-color="#ED7D31"></stop></linearGradient><linearGradient id="stacked-directional-between-gradient-t9u3b3j28" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#ED7D31"></stop><stop offset="100%" stop-color="#ffffff"></stop></linearGradient></defs><rect class="baseline-label-bg" x="165.71428571428572" y="83.42581255856655" width="28" height="14" fill="white" opacity="0.9"></rect><text class="baseline-label" x="195.71428571428572" y="95.42581255856655" text-anchor="end" font-size="12px" fill="#666">≥ 90</text><rect class="baseline-label-bg" x="165.71428571428572" y="55.809523809523796" width="28" height="14" fill="white" opacity="0.9"></rect><text class="baseline-label" x="195.71428571428572" y="67.8095238095238" text-anchor="end" font-size="12px" fill="#666">≥ 100</text><g class="question-mark-badge entity-badge" transform="translate(465, 150)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="entity-question-mark" text-anchor="middle" dy="0.35em" font-size="16px" font-weight="bold" fill="#333">?</text></g></svg>
+    </div>
+
+    <script>
+        // Embedded dataset for tooltips
+        const chartData = {
+  "chart_type": "stacked bar chart",
+  "title": "Production Process Automation Breakdown",
+  "data": [
+    {
+      "category": "Production Processes",
+      "groups": [
+        {
+          "subcategory": "Automated Processes",
+          "value": 90.1,
+          "baseline_value": 90,
+          "uncertainty_type": [
+            "inferential_derivation",
+            "precision_boundaries"
+          ],
+          "precision_marker": "directional up",
+          "proximity_level": "moderate",
+          "value_inferred": true,
+          "inference_explanation": {
+            "value": "Calculated as 90% automation rate applied to 'over 100' processes = over 90 processes, inheriting directional up uncertainty"
+          }
+        },
+        {
+          "subcategory": "Non-Automated Processes",
+          "value": 10.01,
+          "baseline_value": 100,
+          "uncertainty_type": [
+            "inferential_derivation",
+            "precision_boundaries"
+          ],
+          "precision_marker": "directional up",
+          "proximity_level": "moderate",
+          "value_inferred": true,
+          "entity_inferred": true,
+          "inference_explanation": {
+            "entity": "Category inferred as remainder of processes not automated (10% of total)",
+            "value": "Calculated as 10% of 'over 100' processes = over 10 processes, inheriting directional up uncertainty"
+          }
+        }
+      ]
+    }
+  ],
+  "axes": {
+    "x_axis": "Process Type",
+    "y_axis": "Number of Processes"
+  },
+  "source_text": "The facility includes the world's most advanced lidar testing lab and will utilize many smart industrial robots allowing for the automation of over 100 production processes with an automation rate of 90 percent"
+};
+        const sourceText = "The facility includes the world's most advanced lidar testing lab and will utilize many smart industrial robots allowing for the automation of over 100 production processes with an automation rate of 90 percent";
+
+        // Helper function to collect all uncertainty data
+        function collectUncertaintyData() {
+            const uncertaintyItems = [];
+
+            if (chartData.data) {
+                if (chartData.data[0] && chartData.data[0].groups) {
+                    // Grouped/stacked charts
+                    chartData.data.forEach(category => {
+                        category.groups.forEach(group => {
+                            if (group.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: group.uncertainty_type,
+                                    data: group,
+                                    category: category.category,
+                                    subcategory: group.subcategory
+                                });
+                            }
+                        });
+                    });
+                } else if (chartData.data[0] && chartData.data[0].points) {
+                    // Line charts with series
+                    chartData.data.forEach(series => {
+                        series.points.forEach(point => {
+                            if (point.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: point.uncertainty_type,
+                                    data: point,
+                                    series: series.series,
+                                    category: point.category
+                                });
+                            }
+                        });
+                    });
+                } else {
+                    // Regular charts
+                    chartData.data.forEach(item => {
+                        if (item.uncertainty_type) {
+                            uncertaintyItems.push({
+                                type: item.uncertainty_type,
+                                data: item,
+                                category: item.category
+                            });
+                        }
+                    });
+                }
+            }
+
+            return uncertaintyItems;
+        }
+
+        // Re-attach event handlers for interactions
+        const container = document.getElementById('chart-container');
+        const uncertaintyData = collectUncertaintyData();
+
+        // Question mark badge handlers for inferential derivation
+        const inferentialItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('inferential_derivation') && item.data.inference_explanation;
+        });
+
+        // Handle entity question marks separately
+        const entityBadges = container.querySelectorAll('.question-mark-badge');
+        const entityBadgesFiltered = Array.from(entityBadges).filter(badge =>
+            badge.querySelector('.entity-question-mark') !== null
+        );
+
+        entityBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Find item with entity inference
+                const item = inferentialItems.find(item =>
+                    item.data.entity_inferred && item.data.inference_explanation.entity
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Entity:</strong> ' + item.data.inference_explanation.entity + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Handle value question marks separately
+        const valueBadges = container.querySelectorAll('.question-mark-badge');
+        const valueBadgesFiltered = Array.from(valueBadges).filter(badge =>
+            badge.querySelector('.value-question-mark') !== null
+        );
+
+        valueBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Get the subcategory from the badge's data attribute
+                const badgeSubcategory = badge.getAttribute('data-subcategory');
+
+                // Find item with value inference that matches the subcategory
+                const item = inferentialItems.find(item =>
+                    item.subcategory === badgeSubcategory &&
+                    item.data.value_inferred &&
+                    item.data.inference_explanation.value
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Value:</strong> ' + item.data.inference_explanation.value + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Helper functions for color manipulation
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function lightenColor(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * percent / 100));
+            const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * percent / 100));
+            const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * percent / 100));
+
+            return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Surface form handlers
+        const surfaceFormElements = container.querySelectorAll('.has-surface-form');
+        const surfaceFormItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('surface_form_normalization') && item.data.original_form;
+        });
+
+        surfaceFormElements.forEach((element, index) => {
+            let tooltip = null;
+            const item = surfaceFormItems[index];
+
+            if (!item) return;
+
+            element.addEventListener('mouseenter', function(event) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'surface-form-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">📝 Original Text</div><div class="tooltip-content">';
+
+                // Show source text with highlighted original form
+                if (sourceText && item.data.original_form) {
+                    // Get the element's fill color and lighten it for highlight
+                    const fillColor = element.getAttribute('fill') || '#FFD700';
+                    const highlightColor = lightenColor(fillColor, 40);
+
+                    const highlightedText = sourceText.replace(
+                        new RegExp('(' + item.data.original_form.replace(/[.*+?^${}()|[\\\]]/g, '\$&') + ')', 'gi'),
+                        '<mark style="background-color: ' + highlightColor + '; padding: 2px;">$1</mark>'
+                    );
+                    content += '<div class="tooltip-section"><strong>Source:</strong><br/>' + highlightedText + '</div>';
+                }
+
+                content += '<div class="tooltip-section"><strong>Original Form:</strong> "' + item.data.original_form + '"</div>';
+                content += '<div class="tooltip-section"><strong>Normalized Value:</strong> ' + item.data.value + '</div>';
+                content += '</div>';
+
+                tooltip.innerHTML = content;
+                container.appendChild(tooltip);
+            });
+
+            element.addEventListener('mouseleave', function() {
+                if (tooltip) {
+                    tooltip.remove();
+                    tooltip = null;
+                }
+            });
+        });
+    </script>
+
+</body></html>

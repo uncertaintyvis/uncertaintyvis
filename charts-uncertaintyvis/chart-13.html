@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart #13 - U.S.-Mexico Border Encounters by Type</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="700" height="400"><g class="category-group" transform="translate(205.71428571428572, 0)"><rect class="segment" x="0" y="310.2564102564103" width="188.57142857142856" height="29.743589743589723" fill="#4472C4"></rect><rect class="segment" x="0" y="60.809523809523824" width="188.57142857142856" height="246.44688644688645" fill="#ED7D31"></rect><rect class="uncertainty-extension" x="0" y="306.00732600732596" width="188.57142857142856" height="4.249084249084319" fill="url(#stacked-directional-up-gradient-ejvchlap8)"></rect><line class="baseline-dash" x1="0" x2="188.57142857142856" y1="310.2564102564103" y2="310.2564102564103" stroke="red" stroke-width="2" stroke-dasharray="5,5"></line><text class="segment-value-label" x="94.28571428571428" y="191.03296703296706" text-anchor="middle" font-size="11px" font-weight="bold" fill="#fff" style="filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7))">5.8</text></g><g transform="translate(0,340)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M80.5,6V0.5H520.5V6"></path><g class="tick" opacity="1" transform="translate(300,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">U.S.-Mexico Border Encounters</text></g></g><g transform="translate(80,0)" fill="none" font-size="10" font-family="sans-serif" text-anchor="end"><path class="domain" stroke="currentColor" d="M-6,340.5H0.5V50.5H-6"></path><g class="tick" opacity="1" transform="translate(0,340.5)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.0</text></g><g class="tick" opacity="1" transform="translate(0,319.2545787545788)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.5</text></g><g class="tick" opacity="1" transform="translate(0,298.0091575091575)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1.0</text></g><g class="tick" opacity="1" transform="translate(0,276.76373626373623)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1.5</text></g><g class="tick" opacity="1" transform="translate(0,255.518315018315)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2.0</text></g><g class="tick" opacity="1" transform="translate(0,234.27289377289375)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2.5</text></g><g class="tick" opacity="1" transform="translate(0,213.02747252747253)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">3.0</text></g><g class="tick" opacity="1" transform="translate(0,191.7820512820513)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">3.5</text></g><g class="tick" opacity="1" transform="translate(0,170.53663003663004)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">4.0</text></g><g class="tick" opacity="1" transform="translate(0,149.2912087912088)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">4.5</text></g><g class="tick" opacity="1" transform="translate(0,128.04578754578756)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">5.0</text></g><g class="tick" opacity="1" transform="translate(0,106.80036630036629)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">5.5</text></g><g class="tick" opacity="1" transform="translate(0,85.55494505494505)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">6.0</text></g><g class="tick" opacity="1" transform="translate(0,64.30952380952382)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">6.5</text></g></g><text class="chart-title" x="300" y="30" text-anchor="middle" font-size="16px" font-weight="bold" fill="#333">U.S.-Mexico Border Encounters by Type</text><text class="x-axis-label" x="300" y="380" text-anchor="middle" font-size="14px" fill="black">Encounter Type</text><text class="y-axis-label" transform="rotate(-90)" x="-200" y="20" text-anchor="middle" font-size="14px" fill="black">Number of Encounters (millions)</text><g class="legend" transform="translate(400, 100)"><g class="legend-item" transform="translate(0, 0)"><rect width="12" height="12" fill="#4472C4"></rect><text x="16" y="6" dy="0.35em" font-size="10px" fill="#333">Unauthorized arrivals at ports of entry</text></g><g class="legend-item" transform="translate(0, 20)"><rect width="12" height="12" fill="#ED7D31"></rect><text x="16" y="6" dy="0.35em" font-size="10px" fill="#333">Apprehensions between legal ports of entry</text></g></g><defs><linearGradient id="stacked-directional-up-gradient-ejvchlap8" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"></stop><stop offset="100%" stop-color="#4472C4"></stop></linearGradient><linearGradient id="stacked-directional-down-gradient-ejvchlap8" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"></stop><stop offset="100%" stop-color="#4472C4"></stop></linearGradient><linearGradient id="stacked-directional-between-gradient-ejvchlap8" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#4472C4"></stop><stop offset="100%" stop-color="#ffffff"></stop></linearGradient></defs><rect class="baseline-label-bg" x="165.71428571428572" y="302.2564102564103" width="28" height="14" fill="white" opacity="0.9"></rect><text class="baseline-label" x="195.71428571428572" y="314.2564102564103" text-anchor="end" font-size="12px" fill="#666">≥ 0.7</text></svg>
+    </div>
+
+    <script>
+        // Embedded dataset for tooltips
+        const chartData = {
+  "chart_type": "stacked bar chart",
+  "title": "U.S.-Mexico Border Encounters by Type",
+  "data": [
+    {
+      "category": "U.S.-Mexico Border Encounters",
+      "groups": [
+        {
+          "subcategory": "Unauthorized arrivals at ports of entry",
+          "value": 0.7,
+          "baseline_value": 0.7,
+          "uncertainty_type": "precision_boundaries",
+          "precision_marker": "directional up",
+          "proximity_level": "close",
+          "original_form": "a little more than 700,000"
+        },
+        {
+          "subcategory": "Apprehensions between legal ports of entry",
+          "value": 5.8,
+          "uncertainty_type": null
+        }
+      ]
+    }
+  ],
+  "axes": {
+    "x_axis": "Encounter Type",
+    "y_axis": "Number of Encounters (millions)"
+  },
+  "source_text": "The DHS data show 6.5 million encounters at the U.S.-Mexico border in that time frame, a figure that includes both the 5.8 million apprehensions between legal ports of entry – the number typically used for illegal immigration – and a little more than 700,000 migrants who arrived at ports of entry without authorization to enter the U.S."
+};
+        const sourceText = "The DHS data show 6.5 million encounters at the U.S.-Mexico border in that time frame, a figure that includes both the 5.8 million apprehensions between legal ports of entry – the number typically used for illegal immigration – and a little more than 700,000 migrants who arrived at ports of entry without authorization to enter the U.S.";
+
+        // Helper function to collect all uncertainty data
+        function collectUncertaintyData() {
+            const uncertaintyItems = [];
+
+            if (chartData.data) {
+                if (chartData.data[0] && chartData.data[0].groups) {
+                    // Grouped/stacked charts
+                    chartData.data.forEach(category => {
+                        category.groups.forEach(group => {
+                            if (group.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: group.uncertainty_type,
+                                    data: group,
+                                    category: category.category,
+                                    subcategory: group.subcategory
+                                });
+                            }
+                        });
+                    });
+                } else if (chartData.data[0] && chartData.data[0].points) {
+                    // Line charts with series
+                    chartData.data.forEach(series => {
+                        series.points.forEach(point => {
+                            if (point.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: point.uncertainty_type,
+                                    data: point,
+                                    series: series.series,
+                                    category: point.category
+                                });
+                            }
+                        });
+                    });
+                } else {
+                    // Regular charts
+                    chartData.data.forEach(item => {
+                        if (item.uncertainty_type) {
+                            uncertaintyItems.push({
+                                type: item.uncertainty_type,
+                                data: item,
+                                category: item.category
+                            });
+                        }
+                    });
+                }
+            }
+
+            return uncertaintyItems;
+        }
+
+        // Re-attach event handlers for interactions
+        const container = document.getElementById('chart-container');
+        const uncertaintyData = collectUncertaintyData();
+
+        // Question mark badge handlers for inferential derivation
+        const questionMarks = container.querySelectorAll('.question-mark-badge');
+        const inferentialItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('inferential_derivation') && item.data.inference_explanation;
+        });
+
+        questionMarks.forEach((badge, index) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Find corresponding data
+                const item = inferentialItems[index] || inferentialItems[0];
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+
+                if (item.data.inference_explanation.entity) {
+                    content += '<div class="tooltip-section"><strong>Entity:</strong> ' + item.data.inference_explanation.entity + '</div>';
+                }
+
+                if (item.data.inference_explanation.value) {
+                    content += '<div class="tooltip-section"><strong>Value:</strong> ' + item.data.inference_explanation.value + '</div>';
+                }
+
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Helper functions for color manipulation
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function lightenColor(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * percent / 100));
+            const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * percent / 100));
+            const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * percent / 100));
+
+            return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Surface form handlers
+        const surfaceFormElements = container.querySelectorAll('.has-surface-form');
+        const surfaceFormItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('surface_form_normalization') && item.data.original_form;
+        });
+
+        surfaceFormElements.forEach((element, index) => {
+            let tooltip = null;
+            const item = surfaceFormItems[index];
+
+            if (!item) return;
+
+            element.addEventListener('mouseenter', function(event) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'surface-form-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">📝 Original Text</div><div class="tooltip-content">';
+
+                // Show source text with highlighted original form
+                if (sourceText && item.data.original_form) {
+                    // Get the element's fill color and lighten it for highlight
+                    const fillColor = element.getAttribute('fill') || '#FFD700';
+                    const highlightColor = lightenColor(fillColor, 40);
+
+                    const highlightedText = sourceText.replace(
+                        new RegExp('(' + item.data.original_form.replace(/[.*+?^${}()|[\\\]]/g, '\$&') + ')', 'gi'),
+                        '<mark style="background-color: ' + highlightColor + '; padding: 2px;">$1</mark>'
+                    );
+                    content += '<div class="tooltip-section"><strong>Source:</strong><br/>' + highlightedText + '</div>';
+                }
+
+                content += '<div class="tooltip-section"><strong>Original Form:</strong> "' + item.data.original_form + '"</div>';
+                content += '<div class="tooltip-section"><strong>Normalized Value:</strong> ' + item.data.value + '</div>';
+                content += '</div>';
+
+                tooltip.innerHTML = content;
+                container.appendChild(tooltip);
+            });
+
+            element.addEventListener('mouseleave', function() {
+                if (tooltip) {
+                    tooltip.remove();
+                    tooltip = null;
+                }
+            });
+        });
+    </script>
+
+</body></html>

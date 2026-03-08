@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certainty Chart #11 - Player Performance Stats</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="750" height="420"><g class="category-group" transform="translate(120.00000000000003, 0)"><rect class="bar" x="3.902439024390233" y="50" width="35.121951219512205" height="290" fill="#5B9BD5"></rect><rect class="bar" x="42.92682926829268" y="195" width="35.121951219512205" height="145" fill="#FF8C42"></rect><rect class="bar" x="81.95121951219512" y="195" width="35.121951219512205" height="145" fill="#70AD47"></rect></g><g class="category-group" transform="translate(320, 0)"><rect class="bar" x="3.902439024390233" y="95.3125" width="35.121951219512205" height="244.6875" fill="#5B9BD5"></rect><rect class="bar" x="42.92682926829268" y="340" width="35.121951219512205" height="0" fill="#FF8C42"></rect><rect class="bar" x="81.95121951219512" y="340" width="35.121951219512205" height="0" fill="#70AD47"></rect><rect class="bar" x="120.97560975609757" y="340" width="35.121951219512205" height="0" fill="#FFC000"></rect></g><g transform="translate(0,340)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M80,6V0H520V6"></path><g class="tick" opacity="1" transform="translate(200.00000000000003,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">Serbian Centre</text></g><g class="tick" opacity="1" transform="translate(400,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">Jamal Murray</text></g></g><g transform="translate(80,0)" fill="none" font-size="10" font-family="sans-serif" text-anchor="end"><path class="domain" stroke="currentColor" d="M-6,340H0V50H-6"></path><g class="tick" opacity="1" transform="translate(0,340)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0</text></g><g class="tick" opacity="1" transform="translate(0,294.6875)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">5</text></g><g class="tick" opacity="1" transform="translate(0,249.375)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">10</text></g><g class="tick" opacity="1" transform="translate(0,204.0625)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">15</text></g><g class="tick" opacity="1" transform="translate(0,158.75)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">20</text></g><g class="tick" opacity="1" transform="translate(0,113.4375)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">25</text></g><g class="tick" opacity="1" transform="translate(0,68.125)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">30</text></g></g><text class="chart-title" x="300" y="30" text-anchor="middle" font-size="16px" font-weight="bold" fill="#333">Player Performance Stats</text><text class="x-axis-label" x="300" y="380" text-anchor="middle" font-size="14px" fill="black">Players</text><text class="y-axis-label" transform="rotate(-90)" x="-200" y="20" text-anchor="middle" font-size="14px" fill="black">Stat Values</text><g class="legend" transform="translate(540, 80)"><g class="legend-item" transform="translate(0, 0)"><rect width="12" height="12" fill="#5B9BD5"></rect><text x="16" y="6" dy="0.35em" font-size="12px" fill="#333">Points</text></g><g class="legend-item" transform="translate(0, 20)"><rect width="12" height="12" fill="#FF8C42"></rect><text x="16" y="6" dy="0.35em" font-size="12px" fill="#333">Rebounds</text></g><g class="legend-item" transform="translate(0, 40)"><rect width="12" height="12" fill="#70AD47"></rect><text x="16" y="6" dy="0.35em" font-size="12px" fill="#333">Assists</text></g><g class="legend-item" transform="translate(0, 60)"><rect width="12" height="12" fill="#FFC000"></rect><text x="16" y="6" dy="0.35em" font-size="12px" fill="#333">Steals</text></g></g><text class="value-label" x="141.46341463414637" y="40" text-anchor="middle" font-size="12px" font-weight="bold" fill="#333">32</text><text class="value-label" x="180.4878048780488" y="185" text-anchor="middle" font-size="12px" font-weight="bold" fill="#333">16</text><text class="value-label" x="219.51219512195127" y="185" text-anchor="middle" font-size="12px" font-weight="bold" fill="#333">16</text><text class="value-label" x="341.4634146341463" y="85.3125" text-anchor="middle" font-size="12px" font-weight="bold" fill="#333">27</text></svg>
+    </div>
+
+    <!-- No interactive scripts needed for certainty charts (no uncertainty encodings) -->
+
+
+</body></html>

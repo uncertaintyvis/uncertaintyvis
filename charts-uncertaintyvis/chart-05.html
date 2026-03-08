@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart #5 - City Parking Spaces (Before and After Removal)</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="600" height="400"><g transform="translate(0,350)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M60,6V0H540V6"></path><g class="tick" opacity="1" transform="translate(195.65217391304347,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">Spaces to Remove</text></g><g class="tick" opacity="1" transform="translate(404.34782608695656,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em" style="font-style: italic; opacity: 0.7;">Remaining Spaces</text></g></g><g transform="translate(60,0)" fill="none" font-size="10" font-family="sans-serif" text-anchor="end"><path class="domain" stroke="currentColor" d="M-6,350H0V50H-6"></path><g class="tick" opacity="1" transform="translate(0,350)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0</text></g><g class="tick" opacity="1" transform="translate(0,322.72727272727275)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1,000</text></g><g class="tick" opacity="1" transform="translate(0,295.4545454545454)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2,000</text></g><g class="tick" opacity="1" transform="translate(0,268.1818181818182)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">3,000</text></g><g class="tick" opacity="1" transform="translate(0,240.9090909090909)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">4,000</text></g><g class="tick" opacity="1" transform="translate(0,213.63636363636363)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">5,000</text></g><g class="tick" opacity="1" transform="translate(0,186.36363636363637)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">6,000</text></g><g class="tick" opacity="1" transform="translate(0,159.0909090909091)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">7,000</text></g><g class="tick" opacity="1" transform="translate(0,131.8181818181818)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">8,000</text></g><g class="tick" opacity="1" transform="translate(0,104.54545454545453)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">9,000</text></g><g class="tick" opacity="1" transform="translate(0,77.27272727272728)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">10,000</text></g><g class="tick" opacity="1" transform="translate(0,50)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">11,000</text></g></g><text class="chart-title" x="300" y="30" text-anchor="middle" font-size="16px" font-weight="bold" fill="#333">City Parking Spaces (Before and After Removal)</text><text class="x-axis-label" x="300" y="390" text-anchor="middle" font-size="14px" fill="black">Parking Category</text><text class="y-axis-label" transform="rotate(-90)" x="-200" y="20" text-anchor="middle" font-size="14px" fill="black">Number of Spaces</text><g class="question-mark-badge" transform="translate(429.34782608695656, 385)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="entity-question-mark" y="5" text-anchor="middle" fill="black" font-size="16px" font-weight="bold">?</text></g><defs><linearGradient id="directional-up-gradient-kwcz7j5fc" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#4472C4"></stop><stop offset="100%" stop-color="#ffffff"></stop></linearGradient><linearGradient id="directional-down-gradient-kwcz7j5fc" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"></stop><stop offset="100%" stop-color="#4472C4"></stop></linearGradient><linearGradient id="directional-between-gradient-kwcz7j5fc" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#4472C4"></stop><stop offset="100%" stop-color="#ffffff"></stop></linearGradient><pattern id="diagonal-stripes-Remaining-Spaces" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#4472C4" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+            </defs><path class="approximation-bar" d="M 122.6086956521739 350 L 122.6086956521739 50 L 122.6086956521739 50 L 125.5304347826087 53.21496076987398 L 128.45217391304348 55.42896231479612 L 131.37391304347824 55.952688207886865 L 134.29565217391303 54.623079456654736 L 137.2173913043478 51.85410196624969 L 140.1391304347826 48.50786067701087 L 143.0608695652174 45.62618823547153 L 145.98260869565217 44.10627649562787 L 148.90434782608696 44.42134108467049 L 151.82608695652175 46.47328848624516 L 154.7478260869565 49.62325688282412 L 157.6695652173913 52.89052204461029 L 160.59130434782608 55.25784008026318 L 163.51304347826087 55.98816037056963 L 166.43478260869563 54.85410196624969 L 169.35652173913041 52.20874731610807 L 172.2782608695652 48.87571211248565 L 175.2 45.892717364427874 L 178.12173913043478 44.18850103322821 L 181.04347826086956 44.29366090222908 L 183.96521739130435 46.17545606150785 L 186.88695652173914 49.248000598614176 L 189.80869565217392 52.55467574939044 L 192.73043478260868 55.065967553012094 L 195.65217391304347 56 L 198.57391304347826 55.0659675530121 L 201.49565217391304 52.554675749390434 L 204.41739130434783 49.24800059861416 L 207.3391304347826 46.175456061507866 L 210.26086956521738 44.29366090222908 L 213.18260869565216 44.18850103322821 L 216.10434782608695 45.89271736442787 L 219.02608695652174 48.87571211248565 L 221.94782608695652 52.208747316108074 L 224.86956521739128 54.85410196624967 L 227.79130434782607 55.98816037056963 L 230.71304347826086 55.257840080263186 L 233.63478260869564 52.8905220446103 L 236.55652173913043 49.62325688282411 L 239.47826086956522 46.47328848624517 L 242.39999999999998 44.421341084670495 L 245.32173913043476 44.10627649562787 L 248.24347826086955 45.62618823547153 L 251.16521739130434 48.507860677010875 L 254.08695652173913 51.85410196624967 L 257.0086956521739 54.623079456654736 L 259.9304347826087 55.952688207886865 L 262.85217391304343 55.42896231479611 L 265.7739130434783 53.21496076987399 L 268.695652173913 50.00000000000001 L 268.695652173913 350 Z" fill="#4472C4" stroke="none"></path><path class="approximation-bar" d="M 331.304347826087 350 L 331.304347826087 50 L 331.304347826087 50 L 334.2260869565218 53.21496076987398 L 337.14782608695657 55.42896231479612 L 340.06956521739136 55.952688207886865 L 342.99130434782614 54.623079456654736 L 345.91304347826093 51.85410196624969 L 348.8347826086957 48.50786067701087 L 351.75652173913045 45.62618823547153 L 354.67826086956524 44.10627649562787 L 357.6 44.42134108467049 L 360.5217391304348 46.47328848624516 L 363.4434782608696 49.62325688282412 L 366.3652173913044 52.89052204461029 L 369.28695652173917 55.25784008026318 L 372.20869565217396 55.98816037056963 L 375.13043478260875 54.85410196624969 L 378.05217391304353 52.20874731610807 L 380.9739130434783 48.87571211248565 L 383.89565217391305 45.892717364427874 L 386.8173913043479 44.18850103322821 L 389.7391304347826 44.29366090222908 L 392.6608695652174 46.17545606150785 L 395.5826086956522 49.248000598614176 L 398.504347826087 52.55467574939044 L 401.4260869565218 55.065967553012094 L 404.34782608695656 56 L 407.26956521739135 55.0659675530121 L 410.19130434782613 52.554675749390434 L 413.1130434782609 49.24800059861416 L 416.03478260869565 46.175456061507866 L 418.9565217391305 44.29366090222908 L 421.8782608695652 44.18850103322821 L 424.80000000000007 45.89271736442787 L 427.7217391304348 48.87571211248565 L 430.64347826086964 52.208747316108074 L 433.5652173913044 54.85410196624967 L 436.48695652173916 55.98816037056963 L 439.40869565217395 55.257840080263186 L 442.33043478260873 52.8905220446103 L 445.2521739130435 49.62325688282411 L 448.1739130434783 46.47328848624517 L 451.0956521739131 44.421341084670495 L 454.0173913043478 44.10627649562787 L 456.93913043478267 45.62618823547153 L 459.8608695652174 48.507860677010875 L 462.78260869565224 51.85410196624967 L 465.704347826087 54.623079456654736 L 468.62608695652176 55.952688207886865 L 471.54782608695655 55.42896231479611 L 474.46956521739133 53.21496076987399 L 477.3913043478261 50.00000000000001 L 477.3913043478261 350 Z" fill="url(#diagonal-stripes-Remaining-Spaces)" stroke="#4472C4" stroke-width="2" stroke-dasharray="5,3" stroke-opacity="0.6"></path><g class="question-mark-badge value-question-mark-badge" transform="translate(404.34782608695656, 100)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" y="5" text-anchor="middle" fill="black" font-size="16px" font-weight="bold">?</text></g><text class="value-label" x="195.65217391304344" y="45" text-anchor="middle" font-size="12px" font-weight="bold" fill="#333">~11000</text><text class="value-label" x="404.34782608695656" y="45" text-anchor="middle" font-size="12px" font-weight="bold" fill="#333">~11000</text></svg>
+    </div>
+
+    <script>
+        // Embedded dataset for tooltips
+        const chartData = {
+  "chart_type": "vertical bar chart",
+  "title": "City Parking Spaces (Before and After Removal)",
+  "data": [
+    {
+      "category": "Spaces to Remove",
+      "value": 11000,
+      "uncertainty_type": "precision_boundaries",
+      "precision_marker": "approximation"
+    },
+    {
+      "category": "Remaining Spaces",
+      "value": 11000,
+      "uncertainty_type": [
+        "inferential_derivation",
+        "precision_boundaries"
+      ],
+      "precision_marker": "approximation",
+      "entity_inferred": true,
+      "value_inferred": true,
+      "inference_explanation": {
+        "entity": "Category inferred from 'half' logic - if removing half, other half remains",
+        "value": "Calculated as complement: if removing ~11,000 is half, remaining half = ~11,000"
+      }
+    }
+  ],
+  "axes": {
+    "x_axis": "Parking Category",
+    "y_axis": "Number of Spaces"
+  },
+  "source_text": "the most ambitious of which involved removing half of the open-air parking spaces in the city, about 11,000"
+};
+        const sourceText = "the most ambitious of which involved removing half of the open-air parking spaces in the city, about 11,000";
+
+        // Helper function to collect all uncertainty data
+        function collectUncertaintyData() {
+            const uncertaintyItems = [];
+
+            if (chartData.data) {
+                if (chartData.data[0] && chartData.data[0].groups) {
+                    // Grouped/stacked charts
+                    chartData.data.forEach(category => {
+                        category.groups.forEach(group => {
+                            if (group.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: group.uncertainty_type,
+                                    data: group,
+                                    category: category.category,
+                                    subcategory: group.subcategory
+                                });
+                            }
+                        });
+                    });
+                } else if (chartData.data[0] && chartData.data[0].points) {
+                    // Line charts with series
+                    chartData.data.forEach(series => {
+                        series.points.forEach(point => {
+                            if (point.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: point.uncertainty_type,
+                                    data: point,
+                                    series: series.series,
+                                    category: point.category
+                                });
+                            }
+                        });
+                    });
+                } else {
+                    // Regular charts
+                    chartData.data.forEach(item => {
+                        if (item.uncertainty_type) {
+                            uncertaintyItems.push({
+                                type: item.uncertainty_type,
+                                data: item,
+                                category: item.category
+                            });
+                        }
+                    });
+                }
+            }
+
+            return uncertaintyItems;
+        }
+
+        // Re-attach event handlers for interactions
+        const container = document.getElementById('chart-container');
+        const uncertaintyData = collectUncertaintyData();
+
+        // Question mark badge handlers for inferential derivation
+        const questionMarks = container.querySelectorAll('.question-mark-badge');
+        const inferentialItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('inferential_derivation') && item.data.inference_explanation;
+        });
+
+        questionMarks.forEach((badge, index) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Check the badge type by looking at the text element's class
+                const textElement = badge.querySelector('text');
+                const isValueBadge = textElement && textElement.classList.contains('value-question-mark');
+                const isEntityBadge = textElement && textElement.classList.contains('entity-question-mark');
+
+                // Find corresponding data
+                const item = inferentialItems[0]; // Only one item with inferential derivation in this chart
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+
+                // Show only the appropriate explanation based on badge type
+                if (isEntityBadge && item.data.inference_explanation.entity) {
+                    content += '<div class="tooltip-section"><strong>Entity:</strong> ' + item.data.inference_explanation.entity + '</div>';
+                } else if (isValueBadge && item.data.inference_explanation.value) {
+                    content += '<div class="tooltip-section"><strong>Value:</strong> ' + item.data.inference_explanation.value + '</div>';
+                } else {
+                    // Fallback: if badge type is unclear, show both if available
+                    if (item.data.inference_explanation.entity) {
+                        content += '<div class="tooltip-section"><strong>Entity:</strong> ' + item.data.inference_explanation.entity + '</div>';
+                    }
+                    if (item.data.inference_explanation.value) {
+                        content += '<div class="tooltip-section"><strong>Value:</strong> ' + item.data.inference_explanation.value + '</div>';
+                    }
+                }
+
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Helper functions for color manipulation
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function lightenColor(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * percent / 100));
+            const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * percent / 100));
+            const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * percent / 100));
+
+            return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Surface form handlers
+        const surfaceFormElements = container.querySelectorAll('.has-surface-form');
+        const surfaceFormItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('surface_form_normalization') && item.data.original_form;
+        });
+
+        surfaceFormElements.forEach((element, index) => {
+            let tooltip = null;
+            const item = surfaceFormItems[index];
+
+            if (!item) return;
+
+            element.addEventListener('mouseenter', function(event) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'surface-form-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">📝 Original Text</div><div class="tooltip-content">';
+
+                // Show source text with highlighted original form
+                if (sourceText && item.data.original_form) {
+                    // Get the element's fill color and lighten it for highlight
+                    const fillColor = element.getAttribute('fill') || '#FFD700';
+                    const highlightColor = lightenColor(fillColor, 40);
+
+                    const highlightedText = sourceText.replace(
+                        new RegExp('(' + item.data.original_form.replace(/[.*+?^${}()|[\\\]]/g, '\$&') + ')', 'gi'),
+                        '<mark style="background-color: ' + highlightColor + '; padding: 2px;">$1</mark>'
+                    );
+                    content += '<div class="tooltip-section"><strong>Source:</strong><br/>' + highlightedText + '</div>';
+                }
+
+                content += '<div class="tooltip-section"><strong>Original Form:</strong> "' + item.data.original_form + '"</div>';
+                content += '<div class="tooltip-section"><strong>Normalized Value:</strong> ' + item.data.value + '</div>';
+                content += '</div>';
+
+                tooltip.innerHTML = content;
+                container.appendChild(tooltip);
+            });
+
+            element.addEventListener('mouseleave', function() {
+                if (tooltip) {
+                    tooltip.remove();
+                    tooltip = null;
+                }
+            });
+        });
+    </script>
+
+</body></html>

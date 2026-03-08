@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart #23 - South Korea Birth Distribution by Marital Status (2022)</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="600" height="400"><g transform="translate(300,200)"><g class="slice-group"><path class="slice" d="M0,140A140,140,0,1,1,17.547,138.896L0,0Z" fill="#4472C4" stroke="none"></path><line x1="0" y1="0" x2="-2.5717582782094416e-14" y2="140" stroke="#fff" stroke-width="1"></line><line x1="0" y1="0" x2="17.546652699002504" y2="138.8960581840269" stroke="#fff" stroke-width="1"></line><path d="M0,140A140,140,0,1,1,17.547,138.896L0,0Z" fill="none" stroke="#fff" stroke-width="1"></path></g><g class="slice-group"><path class="slice" d="M17.547,138.896A140,140,0,0,1,0,140L0,0Z" fill="#E15759" stroke="none"></path><line x1="0" y1="0" x2="17.546652699002504" y2="138.8960581840269" stroke="#fff" stroke-width="1"></line><line x1="0" y1="0" x2="-1.1577245116398605e-13" y2="140" stroke="#fff" stroke-width="1"></line><path d="M17.547,138.896A140,140,0,0,1,0,140L0,0Z" fill="none" stroke="#fff" stroke-width="1"></path></g><text class="value-label" transform="translate(-4.3953363670519074,-69.86187098997901)" text-anchor="middle" font-size="16px" font-weight="bold" fill="#fff" style="; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7))">98%</text><text class="value-label" transform="translate(4.395336367051884,69.86187098997901)" text-anchor="middle" font-size="16px" font-weight="bold" fill="#fff" style="; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7))">2%</text></g><text class="chart-title" x="300" y="25" text-anchor="middle" font-size="16px" font-weight="bold" fill="#333">South Korea Birth Distribution by Marital Status (2022)</text><g class="legend" transform="translate(450, 175)"><g class="legend-item" transform="translate(0, 0)"><rect width="12" height="12" fill="#4472C4" stroke="none" stroke-width="0" stroke-dasharray="none"></rect><text class="legend-text" x="16" y="6" dy="0.35em" font-size="12px" fill="#333">Births within marriage</text></g><g class="legend-item" transform="translate(0, 25)"><rect width="12" height="12" fill="#E15759" stroke="none" stroke-width="0" stroke-dasharray="none"></rect><text class="legend-text" x="16" y="6" dy="0.35em" font-size="12px" fill="#333">Births outside marriage</text></g></g></svg>
+    </div>
+
+    <script>
+        // Embedded dataset for tooltips
+        const chartData = {
+  "source_text": "In 2022, ninety-eight percent of births were within marriage, while 2 percent of births occurred outside marriage",
+  "chart_type": "pie chart",
+  "title": "South Korea Birth Distribution by Marital Status (2022)",
+  "data": [
+    {
+      "category": "Births within marriage",
+      "value": 98,
+      "uncertainty_type": "surface_form_normalization",
+      "original_form": "ninety-eight percent"
+    },
+    {
+      "category": "Births outside marriage",
+      "value": 2,
+      "uncertainty_type": null
+    }
+  ],
+  "axes": {
+    "x_axis": "Marital Status",
+    "y_axis": "Percentage (%)"
+  }
+};
+        const sourceText = "In 2022, ninety-eight percent of births were within marriage, while 2 percent of births occurred outside marriage";
+
+        // Helper function to collect all uncertainty data
+        function collectUncertaintyData() {
+            const uncertaintyItems = [];
+
+            if (chartData.data) {
+                if (chartData.data[0] && chartData.data[0].groups) {
+                    // Grouped/stacked charts
+                    chartData.data.forEach(category => {
+                        category.groups.forEach(group => {
+                            if (group.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: group.uncertainty_type,
+                                    data: group,
+                                    category: category.category,
+                                    subcategory: group.subcategory
+                                });
+                            }
+                        });
+                    });
+                } else if (chartData.data[0] && chartData.data[0].points) {
+                    // Line charts with series
+                    chartData.data.forEach(series => {
+                        series.points.forEach(point => {
+                            if (point.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: point.uncertainty_type,
+                                    data: point,
+                                    series: series.series,
+                                    category: point.category
+                                });
+                            }
+                        });
+                    });
+                } else {
+                    // Regular charts
+                    chartData.data.forEach(item => {
+                        if (item.uncertainty_type) {
+                            uncertaintyItems.push({
+                                type: item.uncertainty_type,
+                                data: item,
+                                category: item.category
+                            });
+                        }
+                    });
+                }
+            }
+
+            return uncertaintyItems;
+        }
+
+        // Re-attach event handlers for interactions
+        const container = document.getElementById('chart-container');
+        const uncertaintyData = collectUncertaintyData();
+
+        // Question mark badge handlers for inferential derivation
+        const inferentialItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('inferential_derivation') && item.data.inference_explanation;
+        });
+
+        // Handle entity question marks separately
+        const entityBadges = container.querySelectorAll('.question-mark-badge');
+        const entityBadgesFiltered = Array.from(entityBadges).filter(badge =>
+            badge.querySelector('.entity-question-mark') !== null
+        );
+
+        entityBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Find item with entity inference
+                const item = inferentialItems.find(item =>
+                    item.data.entity_inferred && item.data.inference_explanation.entity
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Entity:</strong> ' + item.data.inference_explanation.entity + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Handle value question marks separately
+        const valueBadges = container.querySelectorAll('.question-mark-badge');
+        const valueBadgesFiltered = Array.from(valueBadges).filter(badge =>
+            badge.querySelector('.value-question-mark') !== null
+        );
+
+        valueBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Find item with value inference
+                const item = inferentialItems.find(item =>
+                    item.data.value_inferred && item.data.inference_explanation.value
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Value:</strong> ' + item.data.inference_explanation.value + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Helper functions for color manipulation
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function lightenColor(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * percent / 100));
+            const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * percent / 100));
+            const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * percent / 100));
+
+            return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Surface form handlers
+        const surfaceFormElements = container.querySelectorAll('.has-surface-form');
+        const surfaceFormItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('surface_form_normalization') && item.data.original_form;
+        });
+
+        surfaceFormElements.forEach((element, index) => {
+            let tooltip = null;
+            const item = surfaceFormItems[index];
+
+            if (!item) return;
+
+            element.addEventListener('mouseenter', function(event) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'surface-form-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">📝 Original Text</div><div class="tooltip-content">';
+
+                // Show source text with highlighted original form
+                if (sourceText && item.data.original_form) {
+                    // Get the element's fill color and lighten it for highlight
+                    const fillColor = element.getAttribute('fill') || '#FFD700';
+                    const highlightColor = lightenColor(fillColor, 40);
+
+                    const highlightedText = sourceText.replace(
+                        new RegExp('(' + item.data.original_form.replace(/[.*+?^${}()|[\\\]]/g, '\$&') + ')', 'gi'),
+                        '<mark style="background-color: ' + highlightColor + '; padding: 2px;">$1</mark>'
+                    );
+                    content += '<div class="tooltip-section"><strong>Source:</strong><br/>' + highlightedText + '</div>';
+                }
+
+                content += '<div class="tooltip-section"><strong>Original Form:</strong> "' + item.data.original_form + '"</div>';
+                content += '<div class="tooltip-section"><strong>Normalized Value:</strong> ' + item.data.value + '</div>';
+                content += '</div>';
+
+                tooltip.innerHTML = content;
+                container.appendChild(tooltip);
+            });
+
+            element.addEventListener('mouseleave', function() {
+                if (tooltip) {
+                    tooltip.remove();
+                    tooltip = null;
+                }
+            });
+        });
+    </script>
+
+</body></html>

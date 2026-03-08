@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certainty Chart #25 - Japan Infant Mortality Rate (1960-2016)</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="600" height="400"><g transform="translate(80,50)"><g class="x-axis" transform="translate(0,280)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M0,6V0H470V6"></path><g class="tick" opacity="1" transform="translate(123.09523809523812,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">1960</text></g><g class="tick" opacity="1" transform="translate(346.9047619047619,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">2016</text></g></g><g class="y-axis" fill="none" font-size="10" font-family="sans-serif" text-anchor="end"><path class="domain" stroke="currentColor" d="M-6,280H0V0H-6"></path><g class="tick" opacity="1" transform="translate(0,280)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.000</text></g><g class="tick" opacity="1" transform="translate(0,238.5430855789162)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.005</text></g><g class="tick" opacity="1" transform="translate(0,197.08617115783238)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.010</text></g><g class="tick" opacity="1" transform="translate(0,155.6292567367486)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.015</text></g><g class="tick" opacity="1" transform="translate(0,114.17234231566479)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.020</text></g><g class="tick" opacity="1" transform="translate(0,72.71542789458098)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.025</text></g><g class="tick" opacity="1" transform="translate(0,31.25851347349721)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.030</text></g></g><line class="line-segment" x1="123.09523809523812" y1="25.454545454545464" x2="346.9047619047619" y2="263.41723423156645" stroke="#4472C4" stroke-width="2"></line><circle class="data-point" cx="123.09523809523812" cy="25.454545454545464" r="5" fill="#4472C4" stroke="#fff" stroke-width="2"></circle><circle class="data-point" cx="346.9047619047619" cy="263.41723423156645" r="5" fill="#4472C4" stroke="#fff" stroke-width="2"></circle><text class="value-label" x="123.09523809523812" y="10.454545454545464" text-anchor="middle" font-size="12px" fill="#333">0.0307</text><text class="value-label" x="346.9047619047619" y="248.41723423156645" text-anchor="middle" font-size="12px" fill="#333">0.002</text></g><text class="x-axis-label" x="315" y="380" text-anchor="middle" font-size="14px" fill="black">Year</text><text class="y-axis-label" transform="rotate(-90)" x="-190" y="20" text-anchor="middle" font-size="14px" fill="black">Deaths Percent (per 1000 live births)</text><text class="chart-title" x="315" y="25" text-anchor="middle" font-size="16px" font-weight="bold" fill="#333">Japan Infant Mortality Rate (1960-2016)</text></svg>
+    </div>
+
+    <!-- No interactive scripts needed for certainty charts (no uncertainty encodings) -->
+
+</body>
+</html>

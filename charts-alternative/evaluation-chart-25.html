@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart #25 - Japan Infant Mortality Rate (1960-2016)</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="600" height="400"><g transform="translate(80,50)"><g class="x-axis" transform="translate(0,280)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M0,6V0H470V6"></path><g class="tick" opacity="1" transform="translate(123.09523809523812,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">1960</text></g><g class="tick" opacity="1" transform="translate(346.9047619047619,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">2016</text></g></g><g class="y-axis" fill="none" font-size="10" font-family="sans-serif" text-anchor="end"><path class="domain" stroke="currentColor" d="M-6,280H0V0H-6"></path><g class="tick" opacity="1" transform="translate(0,280)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.000</text></g><g class="tick" opacity="1" transform="translate(0,238.5430855789162)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.005</text></g><g class="tick" opacity="1" transform="translate(0,197.08617115783238)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.010</text></g><g class="tick" opacity="1" transform="translate(0,155.6292567367486)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.015</text></g><g class="tick" opacity="1" transform="translate(0,114.17234231566479)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.020</text></g><g class="tick" opacity="1" transform="translate(0,72.71542789458098)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.025</text></g><g class="tick" opacity="1" transform="translate(0,31.25851347349721)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.030</text></g></g><line class="line-segment" x1="123.09523809523812" y1="25.454545454545464" x2="346.9047619047619" y2="263.41723423156645" stroke="#4472C4" stroke-width="2"></line><circle class="data-point" cx="346.9047619047619" cy="263.41723423156645" r="5" fill="#4472C4" stroke="#fff" stroke-width="2"></circle><text class="value-label" x="123.09523809523812" y="10.454545454545464" text-anchor="middle" font-size="12px" fill="#333">~0.0307</text><text class="value-label" x="346.9047619047619" y="248.41723423156645" text-anchor="middle" font-size="12px" fill="#333">0.002</text><g class="question-mark-badge" transform="translate(366.1904761904762, 260.41723423156645)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" y="5" text-anchor="middle" fill="black" font-size="16px" font-weight="bold">?</text></g><circle class="approximation-bg" cx="123.09523809523812" cy="25.454545454545464" r="6" fill="white"></circle><path class="approximation-circle" d="M 128.09523809523813 25.454545454545464 L 128.426969891672 25.789989586403806 L 128.55089009659974 26.143754580895745 L 128.3851070163297 26.463641919642605 L 127.99885173066136 26.713579444226294 L 127.5710121795264 26.90881261041953 L 127.2874667306217 27.114366190577673 L 127.23738798349484 27.4036932393864 L 127.36780719076647 27.803410191627236 L 127.52025676287683 28.262747693022085 L 127.52503350925976 28.672980213195302 L 127.29639492229049 28.93004463819663 L 126.8742568572905 29.0032802827697 L 126.39197432630077 28.965212966707185 L 125.99397880907385 28.958521055250984 L 125.75465585951301 29.114919984273293 L 125.64530380655145 29.4728060419269 L 125.5639100991735 29.945043159455743 L 125.40388322604791 30.360666090948932 L 125.1166628860527 30.560081678044398 L 124.73114088311353 30.489336533208707 L 124.32310297720583 30.236763430408526 L 123.95995477599823 29.98754904074077 L 123.65936130453088 29.920040466328615 L 123.3876991586729 30.103080942394293 L 123.09523809523812 30.454545454545464 L 122.75979396337978 30.786277250979346 L 122.40602896888784 30.910197455907092 L 122.08614163014097 30.744414375637046 L 121.83620410555729 30.358159089968716 L 121.64097093936405 29.930319538833757 L 121.4354173592059 29.646774089929046 L 121.14609031039718 29.596695342802192 L 120.74637335815635 29.72711455007382 L 120.28703585676149 29.879564122184178 L 119.87680333658828 29.884340868567108 L 119.61973891158695 29.655702281597836 L 119.54650326701388 29.233564216597856 L 119.5845705830764 28.751281685608113 L 119.5912624945326 28.353286168381196 L 119.43486356551028 28.113963218820356 L 119.07697750785668 28.004611165858808 L 118.60474039032785 27.923217458480845 L 118.18911745883466 27.763190585355257 L 117.98970187173919 27.475970245360035 L 118.06044701657487 27.090448242420873 L 118.31302011937505 26.682410336513183 L 118.56223450904281 26.31926213530557 L 118.62974308345497 26.018668663838227 L 118.44670260738928 25.747006517980257 L 118.09523809523812 25.454545454545464 L 117.76350629880423 25.119101322687122 L 117.63958609387649 24.765336328195183 L 117.80536917414653 24.445448989448323 L 118.19162445981488 24.195511464864634 L 118.61946401094983 24.000278298671397 L 118.90300945985453 23.79472471851325 L 118.95308820698139 23.50539766970453 L 118.82266899970976 23.105680717463695 L 118.6702194275994 22.646343216068843 L 118.66544268121648 22.236110695895626 L 118.89408126818574 21.979046270894298 L 119.31621933318573 21.905810626321227 L 119.79850186417546 21.943877942383743 L 120.19649738140238 21.950569853839944 L 120.43582033096322 21.794170924817635 L 120.54517238392478 21.436284867164026 L 120.62656609130273 20.96404774963519 L 120.78659296442832 20.548424818141996 L 121.07381330442354 20.34900923104653 L 121.45933530736271 20.41975437588222 L 121.8673732132704 20.672327478682398 L 122.230521414478 20.92154186835016 L 122.53111488594536 20.989050442762316 L 122.80277703180333 20.80600996669663 L 123.09523809523812 20.454545454545464 L 123.43068222709645 20.122813658111582 L 123.7844472215884 19.998893453183832 L 124.10433456033526 20.16467653345388 L 124.35427208491895 20.550931819122216 L 124.54950525111218 20.97877137025717 L 124.75505883127033 21.262316819161885 L 125.04438588007905 21.312395566288735 L 125.44410283231989 21.181976359017103 L 125.90344033371474 21.02952678690675 L 126.31367285388795 21.02475004052382 L 126.57073727888928 21.253388627493088 L 126.64397292346236 21.67552669249307 L 126.60590560739983 22.15780922348281 L 126.59921369594363 22.555804740709736 L 126.75561262496595 22.795127690270572 L 127.11349868261956 22.90447974323212 L 127.5857358001484 22.985873450610082 L 128.00135873164157 23.145900323735674 L 128.20077431873705 23.43312066373089 L 128.13002917390136 23.818642666670055 L 127.87745607110118 24.22668057257774 L 127.62824168143342 24.58982877378536 L 127.56073310702126 24.8904222452527 L 127.74377358308695 25.16208439111067 L 128.0952380952381 25.454545454545464 Z" fill="white" stroke="#4472C4" stroke-width="0.5"></path></g><text class="x-axis-label" x="315" y="380" text-anchor="middle" font-size="14px" fill="black">Year</text><text class="y-axis-label" transform="rotate(-90)" x="-190" y="20" text-anchor="middle" font-size="14px" fill="black">Deaths Percent (per 1000 live births)</text><text class="chart-title" x="315" y="25" text-anchor="middle" font-size="16px" font-weight="bold" fill="#333">Japan Infant Mortality Rate (1960-2016)</text></svg>
+    </div>
+
+    <script>
+        // Embedded dataset for tooltips
+        const chartData = {
+  "source_text": "the increase in life expectancy after World War II is in large part due to the dramatic decrease in infant mortality (approximately 30.7 per 1000 live births in 1960 vs 2.0 in 2016) in Japan",
+  "chart_type": "line chart",
+  "title": "Japan Infant Mortality Rate (1960-2016)",
+  "data": [
+    {
+      "category": "1960",
+      "value": 0.0307,
+      "uncertainty_type": "precision_boundaries",
+      "precision_marker": "approximation",
+      "baseline_value": 0.03
+    },
+    {
+      "category": "2016",
+      "value": 0.002,
+      "uncertainty_type": "inferential_derivation",
+      "value_inferred": true,
+      "inference_explanation": {
+        "value": "Derived from comparison statement '30.7 per 1000 live births in 1960 vs 2.0 in 2016'"
+      }
+    }
+  ],
+  "axes": {
+    "x_axis": "Year",
+    "y_axis": "Deaths Percent (per 1000 live births)"
+  }
+};
+        const sourceText = "the increase in life expectancy after World War II is in large part due to the dramatic decrease in infant mortality (approximately 30.7 per 1000 live births in 1960 vs 2.0 in 2016) in Japan";
+
+        // Helper function to collect all uncertainty data
+        function collectUncertaintyData() {
+            const uncertaintyItems = [];
+
+            if (chartData.data) {
+                if (chartData.data[0] && chartData.data[0].groups) {
+                    // Grouped/stacked charts
+                    chartData.data.forEach(category => {
+                        category.groups.forEach(group => {
+                            if (group.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: group.uncertainty_type,
+                                    data: group,
+                                    category: category.category,
+                                    subcategory: group.subcategory
+                                });
+                            }
+                        });
+                    });
+                } else if (chartData.data[0] && chartData.data[0].points) {
+                    // Line charts with series
+                    chartData.data.forEach(series => {
+                        series.points.forEach(point => {
+                            if (point.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: point.uncertainty_type,
+                                    data: point,
+                                    series: series.series,
+                                    category: point.category
+                                });
+                            }
+                        });
+                    });
+                } else {
+                    // Regular charts
+                    chartData.data.forEach(item => {
+                        if (item.uncertainty_type) {
+                            uncertaintyItems.push({
+                                type: item.uncertainty_type,
+                                data: item,
+                                category: item.category
+                            });
+                        }
+                    });
+                }
+            }
+
+            return uncertaintyItems;
+        }
+
+        // Re-attach event handlers for interactions
+        const container = document.getElementById('chart-container');
+        const uncertaintyData = collectUncertaintyData();
+
+        // Question mark badge handlers for inferential derivation
+        const inferentialItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('inferential_derivation') && item.data.inference_explanation;
+        });
+
+        // Handle entity question marks separately
+        const entityBadges = container.querySelectorAll('.question-mark-badge');
+        const entityBadgesFiltered = Array.from(entityBadges).filter(badge =>
+            badge.querySelector('.entity-question-mark') !== null
+        );
+
+        entityBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Find item with entity inference
+                const item = inferentialItems.find(item =>
+                    item.data.entity_inferred && item.data.inference_explanation.entity
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Entity:</strong> ' + item.data.inference_explanation.entity + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Handle value question marks separately
+        const valueBadges = container.querySelectorAll('.question-mark-badge');
+        const valueBadgesFiltered = Array.from(valueBadges).filter(badge =>
+            badge.querySelector('.value-question-mark') !== null
+        );
+
+        valueBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Find item with value inference
+                const item = inferentialItems.find(item =>
+                    item.data.value_inferred && item.data.inference_explanation.value
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Value:</strong> ' + item.data.inference_explanation.value + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Helper functions for color manipulation
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function lightenColor(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * percent / 100));
+            const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * percent / 100));
+            const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * percent / 100));
+
+            return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Surface form handlers
+        const surfaceFormElements = container.querySelectorAll('.has-surface-form');
+        const surfaceFormItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('surface_form_normalization') && item.data.original_form;
+        });
+
+        surfaceFormElements.forEach((element, index) => {
+            let tooltip = null;
+            const item = surfaceFormItems[index];
+
+            if (!item) return;
+
+            element.addEventListener('mouseenter', function(event) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'surface-form-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">📝 Original Text</div><div class="tooltip-content">';
+
+                // Show source text with highlighted original form
+                if (sourceText && item.data.original_form) {
+                    // Get the element's fill color and lighten it for highlight
+                    const fillColor = element.getAttribute('fill') || '#FFD700';
+                    const highlightColor = lightenColor(fillColor, 40);
+
+                    const highlightedText = sourceText.replace(
+                        new RegExp('(' + item.data.original_form.replace(/[.*+?^${}()|[\\\]]/g, '\$&') + ')', 'gi'),
+                        '<mark style="background-color: ' + highlightColor + '; padding: 2px;">$1</mark>'
+                    );
+                    content += '<div class="tooltip-section"><strong>Source:</strong><br/>' + highlightedText + '</div>';
+                }
+
+                content += '<div class="tooltip-section"><strong>Original Form:</strong> "' + item.data.original_form + '"</div>';
+                content += '<div class="tooltip-section"><strong>Normalized Value:</strong> ' + item.data.value + '</div>';
+                content += '</div>';
+
+                tooltip.innerHTML = content;
+                container.appendChild(tooltip);
+            });
+
+            element.addEventListener('mouseleave', function() {
+                if (tooltip) {
+                    tooltip.remove();
+                    tooltip = null;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

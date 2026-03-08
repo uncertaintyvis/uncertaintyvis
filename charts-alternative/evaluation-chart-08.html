@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart #8 - EU Poverty Rate Over the Last Decade</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="600" height="400">
+            <defs>
+                <!-- Dense diagonal pattern for line chart inferential derivation -->
+                <pattern id="diagonal-stripes-inferred" patternUnits="userSpaceOnUse" width="4" height="4">
+                    <rect width="4" height="4" fill="none"/>
+                    <path d="M0,4 L4,0 M-1,1 L1,-1 M3,5 L5,3" stroke="#4472C4" stroke-width="1.2" opacity="0.9"/>
+                </pattern>
+            </defs>
+            <g transform="translate(80,50)"><g class="x-axis" transform="translate(0,280)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M0,6V0H470V6"></path><g class="tick" opacity="1" transform="translate(63.04878048780488,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">2014</text></g><g class="tick" opacity="1" transform="translate(177.6829268292683,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">2017</text></g><g class="tick" opacity="1" transform="translate(292.3170731707317,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">2021</text></g><g class="tick" opacity="1" transform="translate(406.9512195121951,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">2024</text></g></g><g class="y-axis" fill="none" font-size="10" font-family="sans-serif" text-anchor="end"><path class="domain" stroke="currentColor" d="M-6,280H0V0H-6"></path><g class="tick" opacity="1" transform="translate(0,280)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.0</text></g><g class="tick" opacity="1" transform="translate(0,259.47214076246337)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.5</text></g><g class="tick" opacity="1" transform="translate(0,238.94428152492668)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1.0</text></g><g class="tick" opacity="1" transform="translate(0,218.41642228739002)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1.5</text></g><g class="tick" opacity="1" transform="translate(0,197.8885630498534)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2.0</text></g><g class="tick" opacity="1" transform="translate(0,177.36070381231676)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2.5</text></g><g class="tick" opacity="1" transform="translate(0,156.83284457478007)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">3.0</text></g><g class="tick" opacity="1" transform="translate(0,136.30498533724344)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">3.5</text></g><g class="tick" opacity="1" transform="translate(0,115.77712609970676)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">4.0</text></g><g class="tick" opacity="1" transform="translate(0,95.24926686217013)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">4.5</text></g><g class="tick" opacity="1" transform="translate(0,74.72140762463346)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">5.0</text></g><g class="tick" opacity="1" transform="translate(0,54.19354838709682)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">5.5</text></g><g class="tick" opacity="1" transform="translate(0,33.66568914956015)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">6.0</text></g><g class="tick" opacity="1" transform="translate(0,13.137829912023511)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">6.5</text></g></g><line class="line-segment" x1="63.04878048780488" y1="25.454545454545496" x2="177.6829268292683" y2="29.560117302052852" stroke="#4472C4" stroke-width="2"></line><line class="line-segment" x1="177.6829268292683" y1="29.560117302052852" x2="292.3170731707317" y2="27.507331378299156" stroke="#4472C4" stroke-width="2"></line><line class="line-segment" x1="292.3170731707317" y1="27.507331378299156" x2="406.9512195121951" y2="33.66568914956015" stroke="#4472C4" stroke-width="2"></line><circle cx="63.04878048780488" cy="25.454545454545496" r="6" fill="white"></circle><circle class="data-point" cx="63.04878048780488" cy="25.454545454545496" r="5" fill="url(#diagonal-stripes-inferred)" stroke="#4472C4" stroke-width="1.2" stroke-dasharray="3,1.5" stroke-opacity="0.9"></circle><circle cx="177.6829268292683" cy="29.560117302052852" r="6" fill="white"></circle><circle class="data-point" cx="177.6829268292683" cy="29.560117302052852" r="5" fill="url(#diagonal-stripes-inferred)" stroke="#4472C4" stroke-width="1.2" stroke-dasharray="3,1.5" stroke-opacity="0.9"></circle><circle cx="292.3170731707317" cy="27.507331378299156" r="6" fill="white"></circle><circle class="data-point" cx="292.3170731707317" cy="27.507331378299156" r="5" fill="url(#diagonal-stripes-inferred)" stroke="#4472C4" stroke-width="1.2" stroke-dasharray="3,1.5" stroke-opacity="0.9"></circle><circle cx="406.9512195121951" cy="33.66568914956015" r="6" fill="white"></circle><circle class="data-point" cx="406.9512195121951" cy="33.66568914956015" r="5" fill="url(#diagonal-stripes-inferred)" stroke="#4472C4" stroke-width="1.2" stroke-dasharray="3,1.5" stroke-opacity="0.9"></circle><text class="value-label" x="63.04878048780488" y="10.454545454545496" text-anchor="middle" font-size="12px" fill="#333">6.2</text><text class="value-label" x="177.6829268292683" y="14.560117302052852" text-anchor="middle" font-size="12px" fill="#333">6.1</text><text class="value-label" x="292.3170731707317" y="12.507331378299156" text-anchor="middle" font-size="12px" fill="#333">6.15</text><text class="value-label" x="406.9512195121951" y="18.66568914956015" text-anchor="middle" font-size="12px" fill="#333">6</text><g class="question-mark-badge" data-category="2014" transform="translate(63.05, 50.45)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" y="5" text-anchor="middle" fill="black" font-size="16px" font-weight="bold">?</text></g><g class="question-mark-badge" data-category="2017" transform="translate(177.68, 54.56)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" y="5" text-anchor="middle" fill="black" font-size="16px" font-weight="bold">?</text></g><g class="question-mark-badge" data-category="2021" transform="translate(292.32, 52.51)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" y="5" text-anchor="middle" fill="black" font-size="16px" font-weight="bold">?</text></g><g class="question-mark-badge" data-category="2024" transform="translate(406.95, 58.67)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" y="5" text-anchor="middle" fill="black" font-size="16px" font-weight="bold">?</text></g></g><text class="x-axis-label" x="315" y="380" text-anchor="middle" font-size="14px" fill="black">Year</text><text class="y-axis-label" transform="rotate(-90)" x="-190" y="20" text-anchor="middle" font-size="14px" fill="black">Poverty Rate (%)</text><text class="chart-title" x="315" y="25" text-anchor="middle" font-size="16px" font-weight="bold" fill="#333">EU Poverty Rate Over the Last Decade</text></svg>
+    </div>
+
+    <script>
+        // Embedded dataset for tooltips
+        const chartData = {
+  "chart_type": "line chart",
+  "title": "EU Poverty Rate Over the Last Decade",
+  "data": [
+    {
+      "category": "2014",
+      "value": 6.2,
+      "uncertainty_type": "inferential_derivation",
+      "value_inferred": true,
+      "inference_explanation": {
+        "value": "Inferred from 'below 6.5%' - estimated at 6.2% based on typical margins"
+      }
+    },
+    {
+      "category": "2017",
+      "value": 6.1,
+      "uncertainty_type": "inferential_derivation",
+      "value_inferred": true,
+      "inference_explanation": {
+        "value": "Inferred from 'below 6.5%' - estimated at 6.1% showing gradual improvement"
+      }
+    },
+    {
+      "category": "2021",
+      "value": 6.15,
+      "uncertainty_type": "inferential_derivation",
+      "value_inferred": true,
+      "inference_explanation": {
+        "value": "Inferred from 'below 6.5%' - estimated at 6.15% with pandemic impact"
+      }
+    },
+    {
+      "category": "2024",
+      "value": 6,
+      "uncertainty_type": "inferential_derivation",
+      "value_inferred": true,
+      "inference_explanation": {
+        "value": "Inferred from 'below 6.5%' - estimated at 6.0% assuming continued improvement"
+      }
+    }
+  ],
+  "axes": {
+    "x_axis": "Year",
+    "y_axis": "Poverty Rate (%)"
+  },
+  "source_text": "While relative poverty is unlikely to be eradicated, in Europe, over the last decade, it has been maintained at sustainable levels, estimated around 6.2% in 2014, 6.1% in 2017, 6.15% in 2021, and 6.0% in 2024 (using the 40 per cent of median disposable income standard, [Figure 2])"
+};
+        const sourceText = "While relative poverty is unlikely to be eradicated, in Europe, over the last decade, it has been maintained at sustainable levels, estimated around 6.2% in 2014, 6.1% in 2017, 6.15% in 2021, and 6.0% in 2024 (using the 40 per cent of median disposable income standard, [Figure 2])";
+
+        // Helper function to collect all uncertainty data
+        function collectUncertaintyData() {
+            const uncertaintyItems = [];
+
+            if (chartData.data) {
+                if (chartData.data[0] && chartData.data[0].groups) {
+                    // Grouped/stacked charts
+                    chartData.data.forEach(category => {
+                        category.groups.forEach(group => {
+                            if (group.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: group.uncertainty_type,
+                                    data: group,
+                                    category: category.category,
+                                    subcategory: group.subcategory
+                                });
+                            }
+                        });
+                    });
+                } else if (chartData.data[0] && chartData.data[0].points) {
+                    // Line charts with series
+                    chartData.data.forEach(series => {
+                        series.points.forEach(point => {
+                            if (point.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: point.uncertainty_type,
+                                    data: point,
+                                    series: series.series,
+                                    category: point.category
+                                });
+                            }
+                        });
+                    });
+                } else {
+                    // Regular charts
+                    chartData.data.forEach(item => {
+                        if (item.uncertainty_type) {
+                            uncertaintyItems.push({
+                                type: item.uncertainty_type,
+                                data: item,
+                                category: item.category
+                            });
+                        }
+                    });
+                }
+            }
+
+            return uncertaintyItems;
+        }
+
+        // Re-attach event handlers for interactions
+        const container = document.getElementById('chart-container');
+        const uncertaintyData = collectUncertaintyData();
+
+        // Question mark badge handlers for inferential derivation
+        const inferentialItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('inferential_derivation') && item.data.inference_explanation;
+        });
+
+        // Handle entity question marks separately
+        const entityBadges = container.querySelectorAll('.question-mark-badge');
+        const entityBadgesFiltered = Array.from(entityBadges).filter(badge =>
+            badge.querySelector('.entity-question-mark') !== null
+        );
+
+        entityBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Find item with entity inference
+                const item = inferentialItems.find(item =>
+                    item.data.entity_inferred && item.data.inference_explanation.entity
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Entity:</strong> ' + item.data.inference_explanation.entity + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Handle value question marks separately
+        const valueBadges = container.querySelectorAll('.question-mark-badge');
+        const valueBadgesFiltered = Array.from(valueBadges).filter(badge =>
+            badge.querySelector('.value-question-mark') !== null
+        );
+
+        valueBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Get the category from the badge's data attribute
+                const badgeCategory = badge.getAttribute('data-category');
+
+                // Find item with value inference that matches the category
+                const item = inferentialItems.find(item =>
+                    item.category === badgeCategory &&
+                    item.data.value_inferred &&
+                    item.data.inference_explanation.value
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Value:</strong> ' + item.data.inference_explanation.value + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Helper functions for color manipulation
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function lightenColor(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * percent / 100));
+            const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * percent / 100));
+            const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * percent / 100));
+
+            return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Surface form handlers
+        const surfaceFormElements = container.querySelectorAll('.has-surface-form');
+        const surfaceFormItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('surface_form_normalization') && item.data.original_form;
+        });
+
+        surfaceFormElements.forEach((element, index) => {
+            let tooltip = null;
+            const item = surfaceFormItems[index];
+
+            if (!item) return;
+
+            element.addEventListener('mouseenter', function(event) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'surface-form-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">📝 Original Text</div><div class="tooltip-content">';
+
+                // Show source text with highlighted original form
+                if (sourceText && item.data.original_form) {
+                    // Get the element's fill color and lighten it for highlight
+                    const fillColor = element.getAttribute('fill') || '#FFD700';
+                    const highlightColor = lightenColor(fillColor, 40);
+
+                    const highlightedText = sourceText.replace(
+                        new RegExp('(' + item.data.original_form.replace(/[.*+?^${}()|[\\\]]/g, '\$&') + ')', 'gi'),
+                        '<mark style="background-color: ' + highlightColor + '; padding: 2px;">$1</mark>'
+                    );
+                    content += '<div class="tooltip-section"><strong>Source:</strong><br/>' + highlightedText + '</div>';
+                }
+
+                content += '<div class="tooltip-section"><strong>Original Form:</strong> "' + item.data.original_form + '"</div>';
+                content += '<div class="tooltip-section"><strong>Normalized Value:</strong> ' + item.data.value + '</div>';
+                content += '</div>';
+
+                tooltip.innerHTML = content;
+                container.appendChild(tooltip);
+            });
+
+            element.addEventListener('mouseleave', function() {
+                if (tooltip) {
+                    tooltip.remove();
+                    tooltip = null;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

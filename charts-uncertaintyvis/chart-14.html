@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart #14 - Southern Border Encounter Outcomes: Removals and Expulsions from CBP Custody</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="600" height="400">
+            <defs>
+                <!-- Diagonal pattern for bar/pie chart inferential derivation -->
+                <pattern id="diagonal-stripes-inferred" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#4472C4" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+                <!-- Pattern for gray color if needed -->
+                <pattern id="diagonal-stripes-inferred-gray" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#ED7D31" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+            </defs><g class="category-group" transform="translate(205.71428571428572, 0)"><rect class="segment" x="0" y="63.809523809523824" width="188.57142857142856" height="50.591836734693857" fill="url(#diagonal-stripes-inferred-gray)" stroke="#ED7D31" stroke-width="1.5" stroke-dasharray="5,3" stroke-opacity="0.6"></rect><path class="wavy-segment" d="M 0 340 L 0 93.40136054421768 L 0 93.40136054421768 L 3.7714285714285714 95.54466772413367 L 7.542857142857143 97.02066875408175 L 11.314285714285713 97.36981934947559 L 15.085714285714285 96.48341351532083 L 18.857142857142858 94.63742852171747 L 22.628571428571426 92.40660099555826 L 26.4 90.48548603453203 L 30.17142857142857 89.47221154130293 L 33.942857142857136 89.68225460066468 L 37.714285714285715 91.05021953504779 L 41.48571428571428 93.15019846610043 L 45.25714285714285 95.32837524062454 L 49.028571428571425 96.90658726439314 L 52.8 97.39346745793077 L 56.57142857142856 96.63742852171747 L 60.34285714285714 94.87385875495639 L 64.11428571428571 92.65183528587478 L 67.88571428571427 90.66317212050294 L 71.65714285714286 89.52702789970316 L 75.42857142857143 89.59713447903707 L 79.19999999999999 90.85166458522292 L 82.97142857142856 92.90002760996046 L 86.74285714285713 95.10447771047798 L 90.5142857142857 96.77867224622574 L 94.28571428571428 97.40136054421768 L 98.05714285714285 96.77867224622574 L 101.82857142857142 95.10447771047797 L 105.6 92.90002760996046 L 109.37142857142855 90.85166458522292 L 113.14285714285712 89.59713447903707 L 116.9142857142857 89.52702789970316 L 120.68571428571428 90.66317212050292 L 124.45714285714286 92.65183528587478 L 128.22857142857143 94.8738587549564 L 131.99999999999997 96.63742852171747 L 135.77142857142854 97.39346745793077 L 139.54285714285712 96.90658726439314 L 143.31428571428572 95.32837524062455 L 147.0857142857143 93.15019846610042 L 150.85714285714286 91.05021953504779 L 154.6285714285714 89.68225460066468 L 158.39999999999998 89.47221154130293 L 162.17142857142855 90.48548603453203 L 165.94285714285712 92.40660099555826 L 169.7142857142857 94.63742852171745 L 173.48571428571427 96.48341351532085 L 177.25714285714284 97.36981934947559 L 181.0285714285714 97.02066875408175 L 184.79999999999998 95.54466772413367 L 188.57142857142856 93.40136054421768 L 188.57142857142856 340 Z" fill="#4472C4"></path><g class="question-mark-badge value-badge" transform="translate(94.28571428571428, 63.809523809523824)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" text-anchor="middle" dy="0.35em" font-size="16px" font-weight="bold" fill="#333">?</text></g><text class="segment-value-label wavy-label" x="94.28571428571428" y="216" text-anchor="middle" font-size="11px" font-weight="bold" fill="#fff" style="filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7))">~2.5</text><text class="segment-value-label wavy-label" x="94.28571428571428" y="93" text-anchor="middle" font-size="11px" font-weight="bold" fill="#fff" style="filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7))">~0.3</text></g><g transform="translate(0,340)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M80,6V0H520V6"></path><g class="tick" opacity="1" transform="translate(300,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">CBP Custody Removals/Expulsions</text></g></g><g transform="translate(80,0)" fill="none" font-size="10" font-family="sans-serif" text-anchor="end"><path class="domain" stroke="currentColor" d="M-6,340H0V50H-6"></path><g class="tick" opacity="1" transform="translate(0,340)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.0</text></g><g class="tick" opacity="1" transform="translate(0,320.27210884353747)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.2</text></g><g class="tick" opacity="1" transform="translate(0,300.5442176870748)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.4</text></g><g class="tick" opacity="1" transform="translate(0,280.81632653061223)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.6</text></g><g class="tick" opacity="1" transform="translate(0,261.08843537414964)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0.8</text></g><g class="tick" opacity="1" transform="translate(0,241.3605442176871)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1.0</text></g><g class="tick" opacity="1" transform="translate(0,221.6326530612245)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1.2</text></g><g class="tick" opacity="1" transform="translate(0,201.9047619047619)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1.4</text></g><g class="tick" opacity="1" transform="translate(0,182.1768707482993)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1.6</text></g><g class="tick" opacity="1" transform="translate(0,162.44897959183675)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">1.8</text></g><g class="tick" opacity="1" transform="translate(0,142.72108843537416)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2.0</text></g><g class="tick" opacity="1" transform="translate(0,122.99319727891155)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2.2</text></g><g class="tick" opacity="1" transform="translate(0,103.26530612244898)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2.4</text></g><g class="tick" opacity="1" transform="translate(0,83.53741496598637)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2.6</text></g><g class="tick" opacity="1" transform="translate(0,63.809523809523824)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2.8</text></g></g><text class="chart-title" x="300" y="30" text-anchor="middle" font-size="14px" font-weight="bold" fill="#333">Southern Border Encounter Outcomes: Removals and Expulsions from CBP Custody</text><text class="x-axis-label" x="300" y="380" text-anchor="middle" font-size="14px" fill="black">Removal/Expulsion Type</text><text class="y-axis-label" transform="rotate(-90)" x="-200" y="20" text-anchor="middle" font-size="14px" fill="black">Number of Cases (millions)</text><g class="legend" transform="translate(430, 100)"><g class="legend-item" transform="translate(0, 0)"><rect width="12" height="12" fill="#4472C4"></rect><text x="16" y="6" dy="0.35em" font-size="10px" fill="#333">Title 42 Expulsions</text></g><g class="legend-item" transform="translate(0, 20)"><rect width="12" height="12" fill="#ED7D31"></rect><text x="16" y="6" dy="0.35em" font-size="10px" fill="#000000" style="font-style: italic; opacity: 0.7;">Other Removals/Expulsions</text></g></g><defs><linearGradient id="stacked-directional-up-gradient-jmxe8gshb" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"></stop><stop offset="100%" stop-color="#ED7D31"></stop></linearGradient><linearGradient id="stacked-directional-down-gradient-jmxe8gshb" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"></stop><stop offset="100%" stop-color="#ED7D31"></stop></linearGradient><linearGradient id="stacked-directional-between-gradient-jmxe8gshb" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#ED7D31"></stop><stop offset="100%" stop-color="#ffffff"></stop></linearGradient></defs><g class="question-mark-badge entity-badge" transform="translate(465, 150)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="entity-question-mark" text-anchor="middle" dy="0.35em" font-size="16px" font-weight="bold" fill="#333">?</text></g></svg>
+    </div>
+
+    <script>
+        // Embedded dataset for tooltips
+        const chartData = {
+  "chart_type": "stacked bar chart",
+  "title": "Southern Border Encounter Outcomes: Removals and Expulsions from CBP Custody",
+  "data": [
+    {
+      "category": "CBP Custody Removals/Expulsions",
+      "groups": [
+        {
+          "subcategory": "Title 42 Expulsions",
+          "value": 2.5,
+          "uncertainty_type": "precision_boundaries",
+          "precision_marker": "approximation",
+          "original_form": "nearly 2.5 million"
+        },
+        {
+          "subcategory": "Other Removals/Expulsions",
+          "value": 0.3,
+          "uncertainty_type": "inferential_derivation",
+          "precision_marker": "approximation",
+          "value_inferred": true,
+          "entity_inferred": true,
+          "inference_explanation": {
+            "entity": "Category inferred from text stating 'Most of those removals were Title 42', implying existence of non-Title 42 removals/expulsions",
+            "value": "Calculated as certain total (2.8 million) minus approximated Title 42 expulsions (nearly 2.5 million) = approximately 0.3 million, inheriting approximation uncertainty"
+          }
+        }
+      ]
+    }
+  ],
+  "axes": {
+    "x_axis": "Removal/Expulsion Type",
+    "y_axis": "Number of Cases (millions)"
+  },
+  "source_text": "But these claims ignore that DHS statistics show 2.8 million of the encounters at the southern border alone resulted in a removal or expulsion directly from CBP custody, and all of the rest of the migrants encountered are not simply released. Most of those removals – nearly 2.5 million — were immediate expulsions under Title 42"
+};
+        const sourceText = "But these claims ignore that DHS statistics show 2.8 million of the encounters at the southern border alone resulted in a removal or expulsion directly from CBP custody, and all of the rest of the migrants encountered are not simply released. Most of those removals – nearly 2.5 million — were immediate expulsions under Title 42";
+
+        // Helper function to collect all uncertainty data
+        function collectUncertaintyData() {
+            const uncertaintyItems = [];
+
+            if (chartData.data) {
+                if (chartData.data[0] && chartData.data[0].groups) {
+                    // Grouped/stacked charts
+                    chartData.data.forEach(category => {
+                        category.groups.forEach(group => {
+                            if (group.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: group.uncertainty_type,
+                                    data: group,
+                                    category: category.category,
+                                    subcategory: group.subcategory
+                                });
+                            }
+                        });
+                    });
+                } else if (chartData.data[0] && chartData.data[0].points) {
+                    // Line charts with series
+                    chartData.data.forEach(series => {
+                        series.points.forEach(point => {
+                            if (point.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: point.uncertainty_type,
+                                    data: point,
+                                    series: series.series,
+                                    category: point.category
+                                });
+                            }
+                        });
+                    });
+                } else {
+                    // Regular charts
+                    chartData.data.forEach(item => {
+                        if (item.uncertainty_type) {
+                            uncertaintyItems.push({
+                                type: item.uncertainty_type,
+                                data: item,
+                                category: item.category
+                            });
+                        }
+                    });
+                }
+            }
+
+            return uncertaintyItems;
+        }
+
+        // Re-attach event handlers for interactions
+        const container = document.getElementById('chart-container');
+        const uncertaintyData = collectUncertaintyData();
+
+        // Question mark badge handlers for inferential derivation
+        const inferentialItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('inferential_derivation') && item.data.inference_explanation;
+        });
+
+        // Handle entity question marks separately
+        const entityBadges = container.querySelectorAll('.question-mark-badge');
+        const entityBadgesFiltered = Array.from(entityBadges).filter(badge =>
+            badge.querySelector('.entity-question-mark') !== null
+        );
+
+        entityBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Find item with entity inference
+                const item = inferentialItems.find(item =>
+                    item.data.entity_inferred && item.data.inference_explanation.entity
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Entity:</strong> ' + item.data.inference_explanation.entity + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Handle value question marks separately
+        const valueBadges = container.querySelectorAll('.question-mark-badge');
+        const valueBadgesFiltered = Array.from(valueBadges).filter(badge =>
+            badge.querySelector('.value-question-mark') !== null
+        );
+
+        valueBadgesFiltered.forEach((badge) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Find item with value inference
+                const item = inferentialItems.find(item =>
+                    item.data.value_inferred && item.data.inference_explanation.value
+                );
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+                content += '<div class="tooltip-section"><strong>Value:</strong> ' + item.data.inference_explanation.value + '</div>';
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Helper functions for color manipulation
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function lightenColor(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * percent / 100));
+            const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * percent / 100));
+            const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * percent / 100));
+
+            return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Surface form handlers
+        const surfaceFormElements = container.querySelectorAll('.has-surface-form');
+        const surfaceFormItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('surface_form_normalization') && item.data.original_form;
+        });
+
+        surfaceFormElements.forEach((element, index) => {
+            let tooltip = null;
+            const item = surfaceFormItems[index];
+
+            if (!item) return;
+
+            element.addEventListener('mouseenter', function(event) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'surface-form-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">📝 Original Text</div><div class="tooltip-content">';
+
+                // Show source text with highlighted original form
+                if (sourceText && item.data.original_form) {
+                    // Get the element's fill color and lighten it for highlight
+                    const fillColor = element.getAttribute('fill') || '#FFD700';
+                    const highlightColor = lightenColor(fillColor, 40);
+
+                    const highlightedText = sourceText.replace(
+                        new RegExp('(' + item.data.original_form.replace(/[.*+?^${}()|[\\\]]/g, '\$&') + ')', 'gi'),
+                        '<mark style="background-color: ' + highlightColor + '; padding: 2px;">$1</mark>'
+                    );
+                    content += '<div class="tooltip-section"><strong>Source:</strong><br/>' + highlightedText + '</div>';
+                }
+
+                content += '<div class="tooltip-section"><strong>Original Form:</strong> "' + item.data.original_form + '"</div>';
+                content += '<div class="tooltip-section"><strong>Normalized Value:</strong> ' + item.data.value + '</div>';
+                content += '</div>';
+
+                tooltip.innerHTML = content;
+                container.appendChild(tooltip);
+            });
+
+            element.addEventListener('mouseleave', function() {
+                if (tooltip) {
+                    tooltip.remove();
+                    tooltip = null;
+                }
+            });
+        });
+    </script>
+
+</body></html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text-to-Chart Evaluation Interface</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%2374b659' x='4' y='20' width='6' height='8'/%3E%3Crect fill='%2374b659' x='13' y='12' width='6' height='16'/%3E%3Crect fill='%2374b659' x='22' y='6' width='6' height='22'/%3E%3C/svg%3E">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Chart-specific Interactive Notice */
+        .interactive-notice {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+            display: none; /* Hidden by default, shown when chart is interactive */
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .interactive-notice.visible {
+            display: flex;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .interactive-notice .icon {
+            font-size: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Navigation Container */
+        .navigation-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Question Navigation */
+        .question-navigation {
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .nav-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .nav-btn {
+            background: #5e9ed6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #4a8bc2;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .question-indicator {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        /* Question Selector Grid */
+        .question-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .question-select-btn {
+            background: #e9ecef;
+            color: #495057;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .question-select-btn:hover {
+            background: #dee2e6;
+            border-color: #adb5bd;
+            transform: translateY(-1px);
+        }
+
+        .question-select-btn.active {
+            background: #5e9ed6;
+            color: white;
+            border-color: #5e9ed6;
+            font-weight: 600;
+        }
+
+        /* Chart Navigation within Question */
+        .chart-navigation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .chart-nav-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .chart-nav-btn:hover:not(:disabled) {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .chart-nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Chart Pills */
+        .chart-pills {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 20px;
+        }
+
+        .chart-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #e9ecef;
+            color: #495057;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .chart-pill:hover {
+            background: #dee2e6;
+            transform: translateY(-1px);
+        }
+
+        .chart-pill.active {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        /* Chart Display */
+        .chart-display {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            min-height: 600px;
+        }
+
+        .source-text {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-style: italic;
+            color: #495057;
+            line-height: 1.6;
+        }
+
+        .source-text strong {
+            color: #007bff;
+            font-weight: 600;
+        }
+
+        .chart-label {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .chart-frame {
+            width: 100%;
+            max-width: 1000px;
+            height: 600px;
+            border: none;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            margin: 0 auto;
+            display: block;
+        }
+
+        /* Loading state */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-size: 18px;
+        }
+
+        .loading::after {
+            content: '...';
+            display: inline-block;
+            width: 20px;
+            text-align: left;
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Text-to-Chart Evaluation</h1>
+
+        <!-- Navigation Container -->
+        <div class="navigation-container">
+            <!-- Question Navigation -->
+            <div class="question-navigation">
+                <div class="nav-controls">
+                    <button class="nav-btn" id="prev-question-btn" onclick="navigateQuestion('prev')">
+                        ← Previous Question
+                    </button>
+                    <div class="question-indicator" id="question-indicator">
+                        Question 1 of 12
+                    </div>
+                    <button class="nav-btn" id="next-question-btn" onclick="navigateQuestion('next')">
+                        Next Question →
+                    </button>
+                </div>
+                <div class="question-selector" id="question-selector">
+                    <!-- Question buttons will be generated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Display -->
+        <div class="chart-display" id="chart-display">
+            <div class="source-text" id="source-text">
+                <strong>Source Text:</strong> <span id="source-text-content"></span>
+            </div>
+
+            <span class="chart-label" id="chart-label">Chart #1</span>
+
+            <!-- Interactive Notice (shown only for interactive charts) -->
+            <div class="interactive-notice" id="interactive-notice">
+                <span class="icon">⚡</span>
+                <span>This chart is interactive! Hover over elements to see tooltips and additional information.</span>
+            </div>
+
+            <iframe class="chart-frame" id="chart-frame" src=""></iframe>
+
+            <!-- Chart Navigation (moved below iframe) -->
+            <div class="chart-navigation">
+                <button class="chart-nav-btn" id="prev-chart-btn" onclick="navigateChart('prev')">
+                    ← Prev
+                </button>
+                <div class="chart-pills" id="chart-pills">
+                    <span class="chart-pill" onclick="navigateChart(0)">Chart #1</span>
+                    <span class="chart-pill" onclick="navigateChart(1)">Chart #2</span>
+                    <span class="chart-pill" onclick="navigateChart(2)">Chart #3</span>
+                </div>
+                <button class="chart-nav-btn" id="next-chart-btn" onclick="navigateChart('next')">
+                    Next →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Source texts extracted from charts-uncertaintyvis folder (questions 1-12 only)
+        const sourceTexts = [
+            "Since 1981, the leading cause of death in Japan has been cancer, which accounted for 27% of total deaths in 2018, followed by heart disease at 15%",
+            "China's auto output exceeded 30.16 million units in 2023, up 11.6 percent year-on-year",
+            "As we explained in a story last month, less than 15% of those seeking asylum were ultimately granted it in fiscal years 2022 and 2023, respectively",
+            "And we get 50-60 hectares of green space that keeps the city cool, prevents flooding",
+            "the most ambitious of which involved removing half of the open-air parking spaces in the city, about 11,000",
+            "Half disapprove of the major changes he has proposed for government spending",
+            "If this trend continues, Korea's population is estimated to halve by the year 2100",
+            "While relative poverty is unlikely to be eradicated, in Europe, over the last decade (2014-2024), it has been kept below 6.5 percent (using the 40 per cent of median disposable income standard)",
+            "Smoking rates in men of around 80% in 1970 now compare with around 30% in 2013. In contrast, rates in women have remained constantly low, at around 15% and 8%, respectively.",
+            "There are currently fewer than 40,000, according to the DOE, with a quarter of those in California",
+            "The 29-year-old Serbian centre, had 32 points, 16 rebounds and 16 assists plus four steals while Jamal Murray added 27 points for the Nuggets",
+            "In 50 years time, the population of working age people will have halved, the pool eligible to take part in the country's mandatory military service will have shrunk by 58%"
+        ];
+
+        // Pre-defined randomized orders for consistency (questions 1-12 only)
+        const questionChartOrders = [
+            ['certainty', 'uncertaintyvis', 'alternative'],      // Question 1
+            ['alternative', 'certainty', 'uncertaintyvis'],      // Question 2
+            ['uncertaintyvis', 'alternative', 'certainty'],      // Question 3
+            ['certainty', 'alternative', 'uncertaintyvis'],      // Question 4
+            ['alternative', 'uncertaintyvis', 'certainty'],      // Question 5
+            ['uncertaintyvis', 'certainty', 'alternative'],      // Question 6
+            ['alternative', 'certainty', 'uncertaintyvis'],      // Question 7
+            ['certainty', 'uncertaintyvis', 'alternative'],      // Question 8
+            ['uncertaintyvis', 'alternative', 'certainty'],      // Question 9
+            ['alternative', 'uncertaintyvis', 'certainty'],      // Question 10
+            ['certainty', 'alternative', 'uncertaintyvis'],      // Question 11
+            ['uncertaintyvis', 'certainty', 'alternative']       // Question 12
+        ];
+
+        // Current state
+        let currentQuestionIndex = 0;
+        let currentChartIndex = 0;
+
+        // Define which specific charts have interactive elements (question mark badges)
+        const interactiveCharts = {
+            'uncertaintyvis': [1, 2, 5, 6, 7, 11, 12], // Only including charts 1-12
+            'alternative': [4, 8, 9, 10, 11],          // Only including charts 1-12
+            'certainty': []
+        };
+
+        // Check if a specific chart is interactive based on type and question number
+        function isChartInteractive(chartType, questionIndex) {
+            const chartNumber = questionIndex + 1; // Convert 0-based to 1-based
+            return interactiveCharts[chartType] &&
+                   interactiveCharts[chartType].includes(chartNumber);
+        }
+
+        // Get chart file path based on type and question index
+        function getChartPath(type, questionIndex) {
+            const paddedIndex = String(questionIndex + 1).padStart(2, '0');
+            switch(type) {
+                case 'uncertaintyvis':
+                    return `charts-uncertaintyvis/chart-${paddedIndex}.html`;
+                case 'alternative':
+                    return `charts-alternative/evaluation-chart-${paddedIndex}.html`;
+                case 'certainty':
+                    return `charts-certainty/chart-${paddedIndex}.html`;
+                default:
+                    return '';
+            }
+        }
+
+        // Navigate between questions
+        function navigateQuestion(direction) {
+            if (direction === 'prev' && currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                currentChartIndex = 0; // Reset to first chart
+            } else if (direction === 'next' && currentQuestionIndex < 11) { // Changed from 24 to 11
+                currentQuestionIndex++;
+                currentChartIndex = 0; // Reset to first chart
+            } else if (typeof direction === 'number' && direction >= 0 && direction <= 11) { // Changed from 24 to 11
+                currentQuestionIndex = direction;
+                currentChartIndex = 0; // Reset to first chart
+            }
+            updateDisplay();
+        }
+
+        // Navigate between charts within a question
+        function navigateChart(direction) {
+            if (direction === 'prev' && currentChartIndex > 0) {
+                currentChartIndex--;
+            } else if (direction === 'next' && currentChartIndex < 2) {
+                currentChartIndex++;
+            } else if (typeof direction === 'number' && direction >= 0 && direction <= 2) {
+                currentChartIndex = direction;
+            }
+            updateDisplay();
+        }
+
+        // Update the entire display
+        function updateDisplay() {
+            // Update question navigation
+            document.getElementById('question-indicator').textContent =
+                `Question ${currentQuestionIndex + 1} of 12`;
+
+            document.getElementById('prev-question-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('next-question-btn').disabled = currentQuestionIndex === 11; // Changed from 24 to 11
+
+            // Update question selector buttons
+            document.querySelectorAll('.question-select-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index === currentQuestionIndex);
+            });
+
+            // Update chart navigation
+            document.getElementById('prev-chart-btn').disabled = currentChartIndex === 0;
+            document.getElementById('next-chart-btn').disabled = currentChartIndex === 2;
+
+            // Update chart pills
+            document.querySelectorAll('.chart-pill').forEach((pill, index) => {
+                pill.classList.toggle('active', index === currentChartIndex);
+            });
+
+            // Update source text (always from charts-uncertaintyvis)
+            document.getElementById('source-text-content').textContent =
+                sourceTexts[currentQuestionIndex];
+
+            // Update chart display
+            const chartType = questionChartOrders[currentQuestionIndex][currentChartIndex];
+            const chartPath = getChartPath(chartType, currentQuestionIndex);
+
+            // Update chart label
+            document.getElementById('chart-label').textContent = `Chart #${currentChartIndex + 1}`;
+
+            // Show/hide interactive notice based on specific chart interactivity
+            const interactiveNotice = document.getElementById('interactive-notice');
+            if (isChartInteractive(chartType, currentQuestionIndex)) {
+                interactiveNotice.classList.add('visible');
+            } else {
+                interactiveNotice.classList.remove('visible');
+            }
+
+            // Update iframe
+            document.getElementById('chart-frame').src = chartPath;
+        }
+
+        // Create question selector buttons
+        function createQuestionSelector() {
+            const selector = document.getElementById('question-selector');
+            selector.innerHTML = '';
+
+            for (let i = 0; i < 12; i++) { // Changed from 25 to 12
+                const button = document.createElement('button');
+                button.className = 'question-select-btn';
+                button.textContent = `Q${i + 1}`;
+                button.onclick = () => navigateQuestion(i);
+                if (i === currentQuestionIndex) {
+                    button.classList.add('active');
+                }
+                selector.appendChild(button);
+            }
+        }
+
+        // Handle keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                if (e.shiftKey) {
+                    navigateQuestion('prev');
+                } else {
+                    navigateChart('prev');
+                }
+            } else if (e.key === 'ArrowRight') {
+                if (e.shiftKey) {
+                    navigateQuestion('next');
+                } else {
+                    navigateChart('next');
+                }
+            } else if (e.key >= '1' && e.key <= '3') {
+                navigateChart(parseInt(e.key) - 1);
+            }
+        });
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            createQuestionSelector();
+            updateDisplay();
+        });
+
+        // Add helpful keyboard shortcut info
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Keyboard shortcuts:');
+            console.log('- Arrow Left/Right: Navigate between charts');
+            console.log('- Shift + Arrow Left/Right: Navigate between questions');
+            console.log('- 1, 2, 3: Jump to specific chart within question');
+        });
+    </script>
+</body>
+</html>

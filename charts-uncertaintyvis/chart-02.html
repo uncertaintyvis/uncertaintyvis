@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart #2 - China's Auto Output (Million Units)</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        
+                body {
+                    margin: 0;
+                    padding: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background: #ffffff;
+                }
+                .chart-container {
+                    min-height: 400px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                }
+                .inference-tooltip {
+                    background-color: #FFF8DC;
+                    border: 2px solid #333;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .inference-tooltip .tooltip-header {
+                    background-color: #FFD700;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #333;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .inference-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .inference-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .inference-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .inference-tooltip .tooltip-section strong {
+                    color: #333;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .question-mark-badge {
+                    cursor: pointer;
+                }
+                .question-mark-badge:hover circle {
+                    filter: brightness(1.1);
+                    stroke-width: 2;
+                }
+                .surface-form-tooltip {
+                    background-color: #E6F3FF;
+                    border: 2px solid #0066CC;
+                    border-radius: 8px;
+                    padding: 0;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                    z-index: 1000;
+                    font-size: 13px;
+                    position: absolute;
+                    pointer-events: auto;
+                }
+                .surface-form-tooltip .tooltip-header {
+                    background-color: #4DA6FF;
+                    color: white;
+                    padding: 8px 12px;
+                    border-bottom: 1px solid #0066CC;
+                    font-weight: bold;
+                    border-radius: 6px 6px 0 0;
+                }
+                .surface-form-tooltip .tooltip-content {
+                    padding: 10px 12px;
+                }
+                .surface-form-tooltip .tooltip-section {
+                    margin-bottom: 8px;
+                    line-height: 1.4;
+                }
+                .surface-form-tooltip .tooltip-section:last-child {
+                    margin-bottom: 0;
+                }
+                .surface-form-tooltip .tooltip-section strong {
+                    color: #0066CC;
+                    display: inline-block;
+                    margin-right: 4px;
+                }
+                .has-surface-form {
+                    cursor: help;
+                    position: relative;
+                    transition: opacity 0.2s ease, filter 0.2s ease;
+                }
+                rect.has-surface-form:hover,
+                path.has-surface-form:hover,
+                circle.has-surface-form:hover {
+                    opacity: 0.85;
+                    filter: brightness(1.15);
+                }
+            
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chart-container">
+        <svg width="600" height="400">
+            <defs>
+                <!-- Diagonal pattern for bar/pie chart inferential derivation -->
+                <pattern id="diagonal-stripes-inferred" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#4472C4" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+                <!-- Pattern for gray color if needed -->
+                <pattern id="diagonal-stripes-inferred-gray" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#808080" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+            <pattern id="diagonal-stripes-2022" patternUnits="userSpaceOnUse" width="10" height="10">
+                    <rect width="10" height="10" fill="none"></rect>
+                    <path d="M0,10 L10,0 M-2.5,2.5 L2.5,-2.5 M7.5,12.5 L12.5,7.5" stroke="#4472C4" stroke-width="1.5" opacity="0.6"></path>
+                </pattern>
+            </defs><rect class="bar" x="122.6086956521739" y="81.23342175066313" width="146.08695652173913" height="268.7665782493369" fill="#808080" style="display: none;"></rect><rect class="bar" x="331.304347826087" y="50" width="146.08695652173913" height="300" fill="#4472C4" style="display: none;"></rect><g transform="translate(0,350)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M60,6V0H540V6"></path><g class="tick" opacity="1" transform="translate(195.65217391304347,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em" style="font-style: italic; opacity: 0.7;">2022</text></g><g class="tick" opacity="1" transform="translate(404.34782608695656,0)"><line stroke="currentColor" y2="6"></line><text fill="currentColor" y="9" dy="0.71em">2023</text></g></g><g transform="translate(60,0)" fill="none" font-size="10" font-family="sans-serif" text-anchor="end"><path class="domain" stroke="currentColor" d="M-6,350H0V50H-6"></path><g class="tick" opacity="1" transform="translate(0,350)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">0</text></g><g class="tick" opacity="1" transform="translate(0,330.68553475316116)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">2</text></g><g class="tick" opacity="1" transform="translate(0,311.3710695063222)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">4</text></g><g class="tick" opacity="1" transform="translate(0,292.0566042594834)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">6</text></g><g class="tick" opacity="1" transform="translate(0,272.74213901264454)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">8</text></g><g class="tick" opacity="1" transform="translate(0,253.42767376580565)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">10</text></g><g class="tick" opacity="1" transform="translate(0,234.11320851896681)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">12</text></g><g class="tick" opacity="1" transform="translate(0,214.79874327212792)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">14</text></g><g class="tick" opacity="1" transform="translate(0,195.4842780252891)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">16</text></g><g class="tick" opacity="1" transform="translate(0,176.16981277845025)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">18</text></g><g class="tick" opacity="1" transform="translate(0,156.85534753161136)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">20</text></g><g class="tick" opacity="1" transform="translate(0,137.5408822847725)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">22</text></g><g class="tick" opacity="1" transform="translate(0,118.2264170379336)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">24</text></g><g class="tick" opacity="1" transform="translate(0,98.91195179109475)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">26</text></g><g class="tick" opacity="1" transform="translate(0,79.5974865442559)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">28</text></g><g class="tick" opacity="1" transform="translate(0,60.283021297417015)"><line stroke="currentColor" x2="-6"></line><text fill="currentColor" x="-9" dy="0.32em">30</text></g></g><text class="chart-title" x="300" y="30" text-anchor="middle" font-size="16px" font-weight="bold" fill="#333">China's Auto Output (Million Units)</text><text class="x-axis-label" x="300" y="390" text-anchor="middle" font-size="14px" fill="black">Year</text><text class="y-axis-label" transform="rotate(-90)" x="-200" y="20" text-anchor="middle" font-size="14px" fill="black">Auto Output (Million Units)</text><g class="question-mark-badge" transform="translate(220.65217391304347, 375)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="entity-question-mark" y="5" text-anchor="middle" fill="black" font-size="16px" font-weight="bold">?</text></g><defs><linearGradient id="directional-up-gradient-jhtxyxual" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#4472C4"></stop><stop offset="100%" stop-color="#ffffff"></stop></linearGradient><linearGradient id="directional-down-gradient-jhtxyxual" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"></stop><stop offset="100%" stop-color="#4472C4"></stop></linearGradient><linearGradient id="directional-between-gradient-jhtxyxual" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#4472C4"></stop><stop offset="100%" stop-color="#ffffff"></stop></linearGradient></defs><rect class="bar-lower" x="122.6086956521739" y="89.06157451520694" width="146.08695652173913" height="260.9384254847931" fill="url(#diagonal-stripes-2022)"></rect><rect class="bar-upper" x="122.6086956521739" y="81.23342175066313" width="146.08695652173913" height="7.828152764543816" fill="url(#directional-up-gradient-jhtxyxual)"></rect><g class="question-mark-badge value-question-mark-badge" transform="translate(195.65217391304347, 141.233421750663126)" style="cursor: pointer;"><circle r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2"></circle><text class="value-question-mark" y="5" text-anchor="middle" fill="black" font-size="16px" font-weight="bold">?</text></g><line class="baseline-dash" x1="122.6086956521739" x2="268.695652173913" y1="89.06157451520694" y2="89.06157451520694" stroke="red" stroke-width="2" stroke-dasharray="5,5"></line><text class="baseline-label" x="107.6086956521739" y="94.06157451520694" text-anchor="end" font-size="12px" fill="#666">≥ 27.02</text><rect class="bar-lower" x="331.304347826087" y="58.73786407766993" width="146.08695652173913" height="291.26213592233006" fill="#4472C4"></rect><rect class="bar-upper" x="331.304347826087" y="50" width="146.08695652173913" height="8.737864077669933" fill="url(#directional-up-gradient-jhtxyxual)"></rect><line class="baseline-dash" x1="331.304347826087" x2="477.3913043478261" y1="58.73786407766993" y2="58.73786407766993" stroke="red" stroke-width="2" stroke-dasharray="5,5"></line><text class="baseline-label" x="316.304347826087" y="63.73786407766993" text-anchor="end" font-size="12px" fill="#666">≥ 30.16</text></svg>
+    </div>
+
+    <script>
+        // Embedded dataset for tooltips
+        const chartData = {
+  "chart_type": "vertical bar chart",
+  "title": "China's Auto Output (Million Units)",
+  "data": [
+    {
+      "category": "2022",
+      "value": 27.02,
+      "uncertainty_type": [
+        "inferential_derivation",
+        "precision_boundaries"
+      ],
+      "baseline_value": 27.02,
+      "precision_marker": "directional up",
+      "proximity_level": "close",
+      "value_inferred": true,
+      "entity_inferred": true,
+      "inference_explanation": {
+        "value": "Calculated backward from 2023 output 'exceeding 30.16 million': 30.16 ÷ 1.116 = 27.02 million, inheriting directional up uncertainty (more than 27.02 million)",
+        "entity": "Year inferred from 'year-on-year' comparison context implying previous year"
+      }
+    },
+    {
+      "category": "2023",
+      "value": 30.16,
+      "uncertainty_type": "precision_boundaries",
+      "baseline_value": 30.16,
+      "precision_marker": "directional up",
+      "proximity_level": "close",
+      "original_form": "exceeded 30.16 million units"
+    }
+  ],
+  "axes": {
+    "x_axis": "Year",
+    "y_axis": "Auto Output (Million Units)"
+  },
+  "source_text": "China's auto output exceeded 30.16 million units in 2023, up 11.6 percent year-on-year"
+};
+        const sourceText = "China's auto output exceeded 30.16 million units in 2023, up 11.6 percent year-on-year";
+
+        // Helper function to collect all uncertainty data
+        function collectUncertaintyData() {
+            const uncertaintyItems = [];
+
+            if (chartData.data) {
+                if (chartData.data[0] && chartData.data[0].groups) {
+                    // Grouped/stacked charts
+                    chartData.data.forEach(category => {
+                        category.groups.forEach(group => {
+                            if (group.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: group.uncertainty_type,
+                                    data: group,
+                                    category: category.category,
+                                    subcategory: group.subcategory
+                                });
+                            }
+                        });
+                    });
+                } else if (chartData.data[0] && chartData.data[0].points) {
+                    // Line charts with series
+                    chartData.data.forEach(series => {
+                        series.points.forEach(point => {
+                            if (point.uncertainty_type) {
+                                uncertaintyItems.push({
+                                    type: point.uncertainty_type,
+                                    data: point,
+                                    series: series.series,
+                                    category: point.category
+                                });
+                            }
+                        });
+                    });
+                } else {
+                    // Regular charts
+                    chartData.data.forEach(item => {
+                        if (item.uncertainty_type) {
+                            uncertaintyItems.push({
+                                type: item.uncertainty_type,
+                                data: item,
+                                category: item.category
+                            });
+                        }
+                    });
+                }
+            }
+
+            return uncertaintyItems;
+        }
+
+        // Re-attach event handlers for interactions
+        const container = document.getElementById('chart-container');
+        const uncertaintyData = collectUncertaintyData();
+
+        // Question mark badge handlers for inferential derivation
+        const questionMarks = container.querySelectorAll('.question-mark-badge');
+        const inferentialItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('inferential_derivation') && item.data.inference_explanation;
+        });
+
+        questionMarks.forEach((badge, index) => {
+            badge.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                // Remove existing tooltips
+                const existingTooltips = container.querySelectorAll('.inference-tooltip');
+                existingTooltips.forEach(t => t.remove());
+
+                // Check the badge type by looking at the text element's class
+                const textElement = badge.querySelector('text');
+                const isValueBadge = textElement && textElement.classList.contains('value-question-mark');
+                const isEntityBadge = textElement && textElement.classList.contains('entity-question-mark');
+
+                // Find corresponding data
+                const item = inferentialItems[index] || inferentialItems[0];
+
+                if (!item) return;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'inference-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">ℹ️ Inference Explanation</div><div class="tooltip-content">';
+
+                // Show only the appropriate explanation based on badge type
+                if (isEntityBadge && item.data.inference_explanation.entity) {
+                    content += '<div class="tooltip-section"><strong>Entity:</strong> ' + item.data.inference_explanation.entity + '</div>';
+                } else if (isValueBadge && item.data.inference_explanation.value) {
+                    content += '<div class="tooltip-section"><strong>Value:</strong> ' + item.data.inference_explanation.value + '</div>';
+                }
+
+                content += '</div>';
+                tooltip.innerHTML = content;
+
+                container.appendChild(tooltip);
+
+                // Remove on click outside
+                setTimeout(() => {
+                    document.addEventListener('click', function removeTooltip() {
+                        tooltip.remove();
+                        document.removeEventListener('click', removeTooltip);
+                    });
+                }, 100);
+            });
+        });
+
+        // Helper functions for color manipulation
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function lightenColor(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * percent / 100));
+            const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * percent / 100));
+            const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * percent / 100));
+
+            return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Surface form handlers
+        const surfaceFormElements = container.querySelectorAll('.has-surface-form');
+        const surfaceFormItems = uncertaintyData.filter(item => {
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            return types.includes('surface_form_normalization') && item.data.original_form;
+        });
+
+        surfaceFormElements.forEach((element, index) => {
+            let tooltip = null;
+            const item = surfaceFormItems[index];
+
+            if (!item) return;
+
+            element.addEventListener('mouseenter', function(event) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'surface-form-tooltip';
+                tooltip.style.left = (event.pageX + 10) + 'px';
+                tooltip.style.top = (event.pageY + 10) + 'px';
+
+                let content = '<div class="tooltip-header">📝 Original Text</div><div class="tooltip-content">';
+
+                // Show source text with highlighted original form
+                if (sourceText && item.data.original_form) {
+                    // Get the element's fill color and lighten it for highlight
+                    const fillColor = element.getAttribute('fill') || '#FFD700';
+                    const highlightColor = lightenColor(fillColor, 40);
+
+                    const highlightedText = sourceText.replace(
+                        new RegExp('(' + item.data.original_form.replace(/[.*+?^${}()|[\\\]]/g, '\$&') + ')', 'gi'),
+                        '<mark style="background-color: ' + highlightColor + '; padding: 2px;">$1</mark>'
+                    );
+                    content += '<div class="tooltip-section"><strong>Source:</strong><br/>' + highlightedText + '</div>';
+                }
+
+                content += '<div class="tooltip-section"><strong>Original Form:</strong> "' + item.data.original_form + '"</div>';
+                content += '<div class="tooltip-section"><strong>Normalized Value:</strong> ' + item.data.value + '</div>';
+                content += '</div>';
+
+                tooltip.innerHTML = content;
+                container.appendChild(tooltip);
+            });
+
+            element.addEventListener('mouseleave', function() {
+                if (tooltip) {
+                    tooltip.remove();
+                    tooltip = null;
+                }
+            });
+        });
+    </script>
+
+</body></html>
